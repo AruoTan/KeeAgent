@@ -24,13 +24,28 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
+using KeePass.UI;
 using dlech.SshAgentLib;
 using KeePassLib.Utility;
 
 namespace KeeAgent.UI
 {
-  public partial class ManageDialog : Form
+  public partial class ManageDialog : Form, IGwmWindow
   {
+    public bool CanCloseWithoutDataLoss { get { return true; } }
+
+    protected override void OnLoad(EventArgs e)
+    {
+      base.OnLoad(e);
+      GlobalWindowManager.AddWindow(this, this);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+      GlobalWindowManager.RemoveWindow(this);
+      base.OnFormClosed(e);
+    }
+
     private KeeAgentExt mExt;
 
     public ManageDialog(KeeAgentExt aExt)
@@ -87,11 +102,6 @@ namespace KeeAgent.UI
       keyInfoView.dataGridView.ClearSelection();
     }
 
-    private void addButtonFromFileMenuItem_Click(object sender, EventArgs e)
-    {
-      keyInfoView.ShowFileOpenDialog();
-    }
-
     private void addButtonFromKeePassMenuItem_Click(object sender, EventArgs e)
     {
       var openDatabaseCount =
@@ -117,11 +127,6 @@ namespace KeeAgent.UI
       if (mExt.agent is AgentClient) {
         keyInfoView.ReloadKeyListView();
       }
-    }
-
-    private void keyInfoView_AddFromFileHelpRequested(object sender, EventArgs e)
-    {
-      Process.Start(Properties.Resources.WebHelpAddFromFile);
     }
 
     private void ManageDialog_HelpRequested(object sender, HelpEventArgs hlpevent)

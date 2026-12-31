@@ -62,7 +62,6 @@ namespace KeeAgent
     const string unixSocketPathOptionName = pluginNamespace + ".UnixSocketPath";
     const string userPicksKeyOnRequestIdentitiesOptionName =
       pluginNamespace + ".UserPicksKeyOnRequestIdentities";
-    const string ignoreMissingExternalKeyFilesName = pluginNamespace + ".IgnoreMissingExternalKeyFilesName";
     const string disableKeyDecryptionProgressBarName = pluginNamespace + ".DisableKeyDecryptionProgressBar";
     const string keyFilePathSprPlaceholder = @"{KEEAGENT:KEYFILEPATH}";
     const string identFileOptSprPlaceholder = @"{KEEAGENT:IDENTFILEOPT}";
@@ -647,7 +646,6 @@ namespace KeeAgent
       config.SetString(unixSocketPathOptionName, Options.UnixSocketPath);
       config.SetBool(userPicksKeyOnRequestIdentitiesOptionName,
         Options.UserPicksKeyOnRequestIdentities);
-      config.SetBool(ignoreMissingExternalKeyFilesName, Options.IgnoreMissingExternalKeyFiles);
       config.SetBool(disableKeyDecryptionProgressBarName, Options.DisableKeyDecryptionProgressBar);
     }
 
@@ -670,7 +668,6 @@ namespace KeeAgent
       Options.UnixSocketPath = config.GetString(unixSocketPathOptionName);
       Options.UserPicksKeyOnRequestIdentities =
         config.GetBool(userPicksKeyOnRequestIdentitiesOptionName, false);
-      Options.IgnoreMissingExternalKeyFiles = config.GetBool(ignoreMissingExternalKeyFilesName, false);
       Options.DisableKeyDecryptionProgressBar = config.GetBool(disableKeyDecryptionProgressBarName, false);
 
       string defaultLogFileNameValue = Path.Combine(
@@ -794,16 +791,8 @@ namespace KeeAgent
                 errorMessage = "Attachment does not exist";
               }
               break;
-            case EntrySettings.LocationType.File:
-              if (string.IsNullOrWhiteSpace(settings.Location.FileName)) {
-                errorMessage = "Must specify file name";
-              }
-              else if (!File.Exists(settings.Location.FileName.ExpandEnvironmentVariables())) {
-                errorMessage = "File does not exist";
-              }
-              break;
             default:
-              errorMessage = "Must select attachment or file";
+              errorMessage = "Must select an attachment";
               break;
           }
 
@@ -965,13 +954,7 @@ namespace KeeAgent
               try {
                 AddEntry(entry, null);
               }
-              catch (Exception ex) {
-                if (Options.IgnoreMissingExternalKeyFiles && (
-                  ex is FileNotFoundException || ex is DirectoryNotFoundException
-                 )) {
-                  continue;
-                }
-
+              catch (Exception) {
                 if (!MessageService.AskYesNo("Do you want to attempt to load additional keys?")) {
                   break;
                 }
@@ -1153,11 +1136,6 @@ namespace KeeAgent
           }
         }
 
-        if (settings.Location.SelectedType == EntrySettings.LocationType.File) {
-          keyFileMap[key.GetSha256Fingerprint()] =
-            new KeyFileInfo(settings.Location.FileName, false);
-        }
-
         return key;
       }
       catch (Exception ex) {
@@ -1169,16 +1147,8 @@ namespace KeeAgent
              "No attachment specified in KeePass entry"
            });
         }
-        else if (ex is FileNotFoundException || ex is DirectoryNotFoundException) {
-
-          if (!Options.IgnoreMissingExternalKeyFiles) {
-            MessageService.ShowWarning(new string[] {
-                  firstLine,
-                  "Could not find file",
-                  settings.Location.FileName
-                 });
-          }
-
+        else if (ex is NotSupportedException) {
+          MessageService.ShowWarning(new string[] { firstLine, ex.Message });
         }
         else if (ex is FormatException) {
           var message = ex.Message;
@@ -1187,10 +1157,7 @@ namespace KeeAgent
           }
           MessageService.ShowWarning(new string[] {
             firstLine,
-            string.Format ("Could not load file {0}",
-              settings.Location.SelectedType == EntrySettings.LocationType.File
-                ? string.Format("'{0}'", settings.Location.FileName)
-                : string.Format("from attachment '{0}'", settings.Location.AttachmentName)),
+            string.Format("Could not load file from attachment '{0}'", settings.Location.AttachmentName),
             message,
             "Possible causes:",
             "- Passphrase was entered incorrectly",

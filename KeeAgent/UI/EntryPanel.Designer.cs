@@ -220,7 +220,7 @@
             this.destinationConstraintDataGridView.ContextMenuStrip = this.destinationConstraintContextMenuStrip;
             this.destinationConstraintDataGridView.DataSource = this.destinationConstraintBindingSource;
             this.destinationConstraintDataGridView.Name = "destinationConstraintDataGridView";
-            this.destinationConstraintDataGridView.RowTemplate.Height = 33;
+            this.destinationConstraintDataGridView.RowTemplate.Height = 22;
             this.destinationConstraintDataGridView.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.destinationConstraintDataGridView_CellContentClick);
             this.destinationConstraintDataGridView.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.destinationConstraintDataGridView_CellPainting);
             this.destinationConstraintDataGridView.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.destinationConstraintDataGridView_DataBindingComplete);
@@ -270,7 +270,7 @@
             //
             // destinationConstraintContextMenuStrip
             //
-            this.destinationConstraintContextMenuStrip.ImageScalingSize = new System.Drawing.Size(32, 32);
+            this.destinationConstraintContextMenuStrip.ImageScalingSize = new System.Drawing.Size(16, 16);
             this.destinationConstraintContextMenuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.deleteCurrentRowMenuItem});
             this.destinationConstraintContextMenuStrip.Name = "contextMenuStrip1";

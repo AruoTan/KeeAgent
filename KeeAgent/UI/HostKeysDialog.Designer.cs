@@ -46,9 +46,9 @@
             // 
             this.okButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.okButton.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this.okButton.Location = new System.Drawing.Point(399, 214);
+            this.okButton.Location = new System.Drawing.Point(232, 130);
             this.okButton.Name = "okButton";
-            this.okButton.Size = new System.Drawing.Size(150, 42);
+            this.okButton.Size = new System.Drawing.Size(75, 23);
             this.okButton.TabIndex = 0;
             this.okButton.Text = "OK";
             this.okButton.UseVisualStyleBackColor = true;
@@ -58,9 +58,9 @@
             this.cancelButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.cancelButton.CausesValidation = false;
             this.cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.cancelButton.Location = new System.Drawing.Point(555, 214);
+            this.cancelButton.Location = new System.Drawing.Point(313, 130);
             this.cancelButton.Name = "cancelButton";
-            this.cancelButton.Size = new System.Drawing.Size(150, 42);
+            this.cancelButton.Size = new System.Drawing.Size(75, 23);
             this.cancelButton.TabIndex = 1;
             this.cancelButton.Text = "Cancel";
             this.cancelButton.UseVisualStyleBackColor = true;
@@ -77,11 +77,11 @@
             this.hostKeyDataGridViewTextBoxColumn});
             this.dataGridView1.ContextMenuStrip = this.contextMenuStrip1;
             this.dataGridView1.DataSource = this.keySpecBindingSource;
-            this.dataGridView1.Location = new System.Drawing.Point(12, 37);
+            this.dataGridView1.Location = new System.Drawing.Point(12, 28);
             this.dataGridView1.Name = "dataGridView1";
-            this.dataGridView1.RowHeadersWidth = 82;
-            this.dataGridView1.RowTemplate.Height = 33;
-            this.dataGridView1.Size = new System.Drawing.Size(693, 171);
+            this.dataGridView1.RowHeadersWidth = 41;
+            this.dataGridView1.RowTemplate.Height = 22;
+            this.dataGridView1.Size = new System.Drawing.Size(376, 96);
             this.dataGridView1.TabIndex = 2;
             this.dataGridView1.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dataGridView1_DataBindingComplete);
             this.dataGridView1.MouseUp += new System.Windows.Forms.MouseEventHandler(this.dataGridView1_MouseUp);
@@ -92,18 +92,18 @@
             this.isCADataGridViewCheckBoxColumn.DataPropertyName = "IsCA";
             this.isCADataGridViewCheckBoxColumn.Frozen = true;
             this.isCADataGridViewCheckBoxColumn.HeaderText = "CA";
-            this.isCADataGridViewCheckBoxColumn.MinimumWidth = 10;
+            this.isCADataGridViewCheckBoxColumn.MinimumWidth = 5;
             this.isCADataGridViewCheckBoxColumn.Name = "isCADataGridViewCheckBoxColumn";
             this.isCADataGridViewCheckBoxColumn.Resizable = System.Windows.Forms.DataGridViewTriState.False;
             this.isCADataGridViewCheckBoxColumn.ToolTipText = "Certificate Authority";
-            this.isCADataGridViewCheckBoxColumn.Width = 47;
+            this.isCADataGridViewCheckBoxColumn.Width = 24;
             // 
             // hostKeyDataGridViewTextBoxColumn
             // 
             this.hostKeyDataGridViewTextBoxColumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             this.hostKeyDataGridViewTextBoxColumn.DataPropertyName = "HostKey";
             this.hostKeyDataGridViewTextBoxColumn.HeaderText = "Host Key";
-            this.hostKeyDataGridViewTextBoxColumn.MinimumWidth = 10;
+            this.hostKeyDataGridViewTextBoxColumn.MinimumWidth = 5;
             this.hostKeyDataGridViewTextBoxColumn.Name = "hostKeyDataGridViewTextBoxColumn";
             // 
             // keySpecBindingSource
@@ -115,32 +115,32 @@
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(12, 9);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(631, 25);
+            this.label1.Size = new System.Drawing.Size(316, 13);
             this.label1.TabIndex = 3;
             this.label1.Text = "Add one or more host public keys in OpenSSH public key format.";
             // 
             // contextMenuStrip1
             // 
-            this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(32, 32);
+            this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(16, 16);
             this.contextMenuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.deleteToolStripMenuItem});
             this.contextMenuStrip1.Name = "contextMenuStrip1";
-            this.contextMenuStrip1.Size = new System.Drawing.Size(301, 86);
+            this.contextMenuStrip1.Size = new System.Drawing.Size(151, 48);
             // 
             // deleteToolStripMenuItem
             // 
             this.deleteToolStripMenuItem.Name = "deleteToolStripMenuItem";
-            this.deleteToolStripMenuItem.Size = new System.Drawing.Size(300, 38);
+            this.deleteToolStripMenuItem.Size = new System.Drawing.Size(150, 22);
             this.deleteToolStripMenuItem.Text = "Delete";
             this.deleteToolStripMenuItem.Click += new System.EventHandler(this.deleteToolStripMenuItem_Click);
             // 
             // HostKeysDialog
             // 
             this.AcceptButton = this.okButton;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.cancelButton;
-            this.ClientSize = new System.Drawing.Size(717, 268);
+            this.ClientSize = new System.Drawing.Size(400, 165);
             this.ControlBox = false;
             this.Controls.Add(this.label1);
             this.Controls.Add(this.dataGridView1);

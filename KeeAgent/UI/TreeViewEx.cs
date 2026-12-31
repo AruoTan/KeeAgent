@@ -19,6 +19,7 @@
 //  You should have received a copy of the GNU General Public License
 //  along with this program; if not, see <http://www.gnu.org/licenses>
 
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -29,6 +30,19 @@ namespace KeeAgent.UI
   /// </summary>
   public class TreeViewEx : TreeView
   {
+    public Func<TreeNode, bool> IsNodeDisabled { get; set; }
+
+    private bool IsDisabledNode(TreeNode node)
+    {
+      if (node == null) {
+        return false;
+      }
+      if (IsNodeDisabled != null) {
+        return IsNodeDisabled(node);
+      }
+      return node.ForeColor == SystemColors.GrayText;
+    }
+
     // used to prevent clicking on disabled nodes
     protected override void WndProc(ref Message m)
     {
@@ -44,9 +58,9 @@ namespace KeeAgent.UI
           m.Msg == WM_LBUTTONDBLCLK || m.Msg == WM_RBUTTONDOWN ||
           m.Msg == WM_RBUTTONUP || m.Msg == WM_RBUTTONDBLCLK) {
 
-        var posData = m.LParam.ToInt32();
-        var xPos = posData & 0xFF;
-        var yPos = posData >> 16;
+        var posData = unchecked((int)(long)m.LParam);
+        var xPos = (short)(posData & 0xFFFF);
+        var yPos = (short)((posData >> 16) & 0xFFFF);
 
         var pos = new Point(xPos, yPos);
         var node = GetNodeAt(pos);
@@ -54,7 +68,7 @@ namespace KeeAgent.UI
           var bounds = node.Bounds;
           bounds.X -= 19;
           bounds.Width += 20;
-          if (bounds.Contains(pos) && node.ForeColor == SystemColors.GrayText) {
+          if (bounds.Contains(pos) && IsDisabledNode(node)) {
             return;
           }
         }
@@ -66,7 +80,7 @@ namespace KeeAgent.UI
     protected override void OnBeforeSelect(TreeViewCancelEventArgs e)
     {
       base.OnBeforeSelect(e);
-      if (e.Node.ForeColor == SystemColors.GrayText) {
+      if (IsDisabledNode(e.Node)) {
         e.Cancel = true;
       }
     }

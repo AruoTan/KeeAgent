@@ -30,15 +30,11 @@
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(KeyLocationPanel));
             this.locationSettingsBindingSource = new System.Windows.Forms.BindingSource(this.components);
-            this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
-            this.locationGroupBox = new KeeAgent.UI.GroupBoxEx();
+            this.locationGroupBox = new System.Windows.Forms.GroupBox();
             this.errorMessage = new KeeAgent.UI.InPlaceMessage();
             this.saveKeyToTempFileCheckBox = new System.Windows.Forms.CheckBox();
-            this.fileNameTextBox = new System.Windows.Forms.TextBox();
-            this.browseButton = new System.Windows.Forms.Button();
             this.attachmentComboBox = new System.Windows.Forms.ComboBox();
-            this.fileRadioButton = new System.Windows.Forms.RadioButton();
-            this.attachmentRadioButton = new System.Windows.Forms.RadioButton();
+            this.attachmentLabel = new System.Windows.Forms.Label();
             this.attachButton = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.locationSettingsBindingSource)).BeginInit();
             this.locationGroupBox.SuspendLayout();
@@ -54,15 +50,10 @@
             this.locationGroupBox.Controls.Add(this.attachButton);
             this.locationGroupBox.Controls.Add(this.errorMessage);
             this.locationGroupBox.Controls.Add(this.saveKeyToTempFileCheckBox);
-            this.locationGroupBox.Controls.Add(this.fileNameTextBox);
-            this.locationGroupBox.Controls.Add(this.browseButton);
             this.locationGroupBox.Controls.Add(this.attachmentComboBox);
-            this.locationGroupBox.Controls.Add(this.fileRadioButton);
-            this.locationGroupBox.Controls.Add(this.attachmentRadioButton);
-            this.locationGroupBox.DataBindings.Add(new System.Windows.Forms.Binding("SelectedRadioButton", this.locationSettingsBindingSource, "SelectedType", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.locationGroupBox.Controls.Add(this.attachmentLabel);
             resources.ApplyResources(this.locationGroupBox, "locationGroupBox");
             this.locationGroupBox.Name = "locationGroupBox";
-            this.locationGroupBox.SelectedRadioButton = "";
             this.locationGroupBox.TabStop = false;
             // 
             // errorMessage
@@ -79,19 +70,6 @@
             this.saveKeyToTempFileCheckBox.Name = "saveKeyToTempFileCheckBox";
             this.saveKeyToTempFileCheckBox.UseVisualStyleBackColor = true;
             // 
-            // fileNameTextBox
-            // 
-            resources.ApplyResources(this.fileNameTextBox, "fileNameTextBox");
-            this.fileNameTextBox.DataBindings.Add(new System.Windows.Forms.Binding("Text", this.locationSettingsBindingSource, "FileName", true));
-            this.fileNameTextBox.Name = "fileNameTextBox";
-            // 
-            // browseButton
-            // 
-            resources.ApplyResources(this.browseButton, "browseButton");
-            this.browseButton.Name = "browseButton";
-            this.browseButton.UseVisualStyleBackColor = true;
-            this.browseButton.Click += new System.EventHandler(this.browseButton_Click);
-            // 
             // attachmentComboBox
             // 
             resources.ApplyResources(this.attachmentComboBox, "attachmentComboBox");
@@ -102,21 +80,10 @@
             this.attachmentComboBox.Name = "attachmentComboBox";
             this.attachmentComboBox.ValueMember = "Key";
             // 
-            // fileRadioButton
+            // attachmentLabel
             // 
-            resources.ApplyResources(this.fileRadioButton, "fileRadioButton");
-            this.fileRadioButton.Name = "fileRadioButton";
-            this.fileRadioButton.TabStop = true;
-            this.fileRadioButton.UseVisualStyleBackColor = true;
-            this.fileRadioButton.CheckedChanged += new System.EventHandler(this.radioButton_CheckedChanged);
-            // 
-            // attachmentRadioButton
-            // 
-            resources.ApplyResources(this.attachmentRadioButton, "attachmentRadioButton");
-            this.attachmentRadioButton.Name = "attachmentRadioButton";
-            this.attachmentRadioButton.TabStop = true;
-            this.attachmentRadioButton.UseVisualStyleBackColor = true;
-            this.attachmentRadioButton.CheckedChanged += new System.EventHandler(this.radioButton_CheckedChanged);
+            resources.ApplyResources(this.attachmentLabel, "attachmentLabel");
+            this.attachmentLabel.Name = "attachmentLabel";
             // 
             // attachButton
             // 
@@ -140,13 +107,9 @@
 
         #endregion
 
-        private System.Windows.Forms.RadioButton attachmentRadioButton;
-        private KeeAgent.UI.GroupBoxEx locationGroupBox;
-        private System.Windows.Forms.Button browseButton;
+        private System.Windows.Forms.Label attachmentLabel;
+        private System.Windows.Forms.GroupBox locationGroupBox;
         private System.Windows.Forms.ComboBox attachmentComboBox;
-        private System.Windows.Forms.RadioButton fileRadioButton;
-        private System.Windows.Forms.TextBox fileNameTextBox;
-        private System.Windows.Forms.OpenFileDialog openFileDialog;
         internal System.Windows.Forms.BindingSource locationSettingsBindingSource;
         private System.Windows.Forms.CheckBox saveKeyToTempFileCheckBox;
     private InPlaceMessage errorMessage;

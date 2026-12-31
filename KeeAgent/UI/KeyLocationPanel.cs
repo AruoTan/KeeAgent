@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -67,6 +66,11 @@ namespace KeeAgent.UI
           return;
         }
 
+        if (value != null) {
+          value.SelectedType = EntrySettings.LocationType.Attachment;
+          value.FileName = string.Empty;
+        }
+
         if (ReferenceEquals(locationSettingsBindingSource.DataSource, value)) {
           return;
         }
@@ -76,12 +80,6 @@ namespace KeeAgent.UI
         }
         else {
           locationSettingsBindingSource.DataSource = value;
-
-          // on Mono, the bindings do not set the initial value properly
-          if (Type.GetType("Mono.Runtime") != null) {
-            if (KeyLocation != null && KeyLocation.SelectedType == null)
-              KeyLocation.SelectedType = EntrySettings.LocationType.Attachment;
-          }
         }
 
         OnKeyLocationChanged();
@@ -113,54 +111,10 @@ namespace KeeAgent.UI
       SetStyle(ControlStyles.SupportsTransparentBackColor, true);
       BackColor = Color.Transparent;
 
-      locationGroupBox.DataBindings["SelectedRadioButton"].Format += (s, e) => {
-        if (e.DesiredType == typeof(string)) {
-          var type = e.Value as EntrySettings.LocationType?;
-          switch (type) {
-            case EntrySettings.LocationType.Attachment:
-              e.Value = attachmentRadioButton.Name;
-              break;
-
-            case EntrySettings.LocationType.File:
-              e.Value = fileRadioButton.Name;
-              break;
-
-            default:
-              e.Value = string.Empty;
-              break;
-          }
-        }
-        else {
-          Debug.Fail("unexpected");
-        }
-      };
-
-      locationGroupBox.DataBindings["SelectedRadioButton"].Parse += (s, e) => {
-        if (e.DesiredType == typeof(EntrySettings.LocationType?) &&
-            e.Value is string) {
-          var valueString = e.Value as string;
-
-          if (valueString == attachmentRadioButton.Name) {
-            e.Value = EntrySettings.LocationType.Attachment;
-          }
-          else if (valueString == fileRadioButton.Name) {
-            e.Value = EntrySettings.LocationType.File;
-          }
-          else {
-            e.Value = null;
-          }
-        }
-        else {
-          Debug.Fail("unexpected");
-        }
-      };
-
       // workaround for BindingSource.BindingComplete event not working in Mono
       if (Type.GetType("Mono.Runtime") != null) {
-        locationGroupBox.SelectedRadioButtonChanged += (s, e) => OnKeyLocationChanged();
         attachmentComboBox.SelectionChangeCommitted += (s, e) => OnKeyLocationChanged();
         saveKeyToTempFileCheckBox.CheckedChanged += (s, e) => OnKeyLocationChanged();
-        fileNameTextBox.TextChanged += (s, e) => OnKeyLocationChanged();
       }
     }
 
@@ -176,24 +130,7 @@ namespace KeeAgent.UI
         // fix up layout in Mono
         const int xOffset = -72;
         attachmentComboBox.Width += xOffset;
-        fileNameTextBox.Width += xOffset;
       }
-
-      UpdateControlStates();
-    }
-
-    private void UpdateControlStates()
-    {
-      attachmentComboBox.Enabled = attachmentRadioButton.Checked;
-      attachButton.Enabled = attachmentRadioButton.Checked;
-      saveKeyToTempFileCheckBox.Enabled = attachmentRadioButton.Checked;
-      fileNameTextBox.Enabled = fileRadioButton.Checked;
-      browseButton.Enabled = fileRadioButton.Checked;
-    }
-
-    private void radioButton_CheckedChanged(object sender, EventArgs e)
-    {
-      UpdateControlStates();
     }
 
     private void attachButton_Click(object sender, EventArgs e)
@@ -210,23 +147,6 @@ namespace KeeAgent.UI
         if (name != null) {
           attachmentComboBox.Text = name;
         }
-      }
-    }
-
-    private void browseButton_Click(object sender, EventArgs e)
-    {
-      try {
-        openFileDialog.InitialDirectory =
-          Path.GetDirectoryName(fileNameTextBox.Text);
-      }
-      catch (Exception) { }
-
-      var result = openFileDialog.ShowDialog(ParentForm);
-
-      if (result == DialogResult.OK) {
-        fileNameTextBox.Text = openFileDialog.FileName;
-        fileNameTextBox.Focus();
-        browseButton.Focus();
       }
     }
 

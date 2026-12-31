@@ -16,8 +16,22 @@ using KeePassLib.Utility;
 
 namespace KeeAgent.UI
 {
-  public partial class EntryPickerDialog : Form
+  public partial class EntryPickerDialog : Form, IGwmWindow
   {
+    public bool CanCloseWithoutDataLoss { get { return true; } }
+
+    protected override void OnLoad(EventArgs e)
+    {
+      base.OnLoad(e);
+      GlobalWindowManager.AddWindow(this, this);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+      GlobalWindowManager.RemoveWindow(this);
+      base.OnFormClosed(e);
+    }
+
     public KeeAgentExt ext;
     public DateTime mCachedNow;
     public PwDatabase mActiveDb;
@@ -42,6 +56,7 @@ namespace KeeAgent.UI
     {
       this.ext = ext;
       InitializeComponent();
+      mCustomTreeViewEx.IsNodeDisabled = node => !(node.Tag is PwEntry);
 
       if (!aShowConstraintControls) {
         Controls.Remove(mTableLayoutPanel);
@@ -103,7 +118,6 @@ namespace KeeAgent.UI
 
           rootNode = new TreeNode(rootGroup.Name, nIconID, nIconID);
           rootNode.Tag = rootGroup;
-          rootNode.ForeColor = SystemColors.GrayText;
 
           if (mBoldFont != null) {
             rootNode.NodeFont = mBoldFont;
@@ -183,7 +197,6 @@ namespace KeeAgent.UI
 
         var newNode = new TreeNode(strName, iconID, iconID);
         newNode.Tag = childGroup;
-        newNode.ForeColor = SystemColors.GrayText;
         UIUtil.SetGroupNodeToolTip(newNode, childGroup);
 
         if (bExpired && (mExpiredFont != null)) {
@@ -257,8 +270,12 @@ namespace KeeAgent.UI
             }
           }
 
-          entryNode.ForeColor = entry.ForegroundColor;
-          entryNode.BackColor = entryNode.BackColor;
+          if (!entry.ForegroundColor.IsEmpty) {
+            entryNode.ForeColor = entry.ForegroundColor;
+          }
+          if (!entry.BackgroundColor.IsEmpty) {
+            entryNode.BackColor = entry.BackgroundColor;
+          }
           parentNode.Nodes.Add(entryNode);
           entriesFound = true;
         }
@@ -268,8 +285,10 @@ namespace KeeAgent.UI
 
     private void UpdateImageLists()
     {
+      var iconWidth = DpiUtil.ScaleIntX(16);
+      var iconHeight = DpiUtil.ScaleIntY(16);
       ImageList imgList = new ImageList();
-      imgList.ImageSize = new Size(16, 16);
+      imgList.ImageSize = new Size(iconWidth, iconHeight);
       imgList.ColorDepth = ColorDepth.Depth32Bit;
 
       List<Image> lStdImages = new List<Image>();
@@ -283,7 +302,7 @@ namespace KeeAgent.UI
       Debug.Assert(imgList.Images.Count >= (int)PwIcon.Count);
 
       List<Image> lCustom = UIUtil.BuildImageListEx(
-       mActiveDb.CustomIcons, 16, 16);
+       mActiveDb.CustomIcons, iconWidth, iconHeight);
 
       if ((lCustom != null) && (lCustom.Count > 0)) {
         imgList.Images.AddRange(lCustom.ToArray());
@@ -302,7 +321,7 @@ namespace KeeAgent.UI
         vAllImages.AddRange(lCustom);
         Debug.Assert(imgList.Images.Count == vAllImages.Count);
 
-        ImageList imgSafe = UIUtil.ConvertImageList24(vAllImages, 16, 16,
+        ImageList imgSafe = UIUtil.ConvertImageList24(vAllImages, iconWidth, iconHeight,
           AppDefs.ColorControlNormal);
         mCustomTreeViewEx.ImageList = imgSafe;
       }
@@ -320,20 +339,24 @@ namespace KeeAgent.UI
 
     private void customTreeViewEx_AfterSelect(object sender, TreeViewEventArgs e)
     {
-      SelectedEntry = e.Node.Tag as PwEntry;
+      SelectedEntry = (e.Node != null) ? (e.Node.Tag as PwEntry) : null;
+      if (SelectedEntry == null) {
+        return;
+      }
+      var settings = SelectedEntry.GetKeeAgentSettings();
 
       // Set constraint flag from selected item
       mConfirmConstraintControl.Checked =
-        SelectedEntry.GetKeeAgentSettings().UseConfirmConstraintWhenAdding;
+        settings.UseConfirmConstraintWhenAdding;
 
       // Set lifetime flag from selected item; also, if item does have a
       // lifetime, set the lifetime duration
       mLifetimeConstraintControl.Checked =
-        SelectedEntry.GetKeeAgentSettings().UseLifetimeConstraintWhenAdding;
+        settings.UseLifetimeConstraintWhenAdding;
 
       if (mLifetimeConstraintControl.Checked) {
         mLifetimeConstraintControl.Lifetime =
-          SelectedEntry.GetKeeAgentSettings().LifetimeConstraintDuration;
+          settings.LifetimeConstraintDuration;
       }
     }
 

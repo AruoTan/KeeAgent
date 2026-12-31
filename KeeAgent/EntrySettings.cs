@@ -37,7 +37,7 @@ namespace KeeAgent
 
       public LocationData()
       {
-        SelectedType = null;
+        SelectedType = LocationType.Attachment;
         AttachmentName = string.Empty;
         SaveAttachmentToTempFile = false;
         FileName = string.Empty;

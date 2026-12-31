@@ -217,34 +217,8 @@ namespace KeeAgent
 
             return privateKey.PublicKey;
           }
-        case EntrySettings.LocationType.File: {
-            var fileName = settings.Location.FileName.ExpandEnvironmentVariables();
-
-            var certificateFileName = fileName + "-cert.pub";
-
-            try {
-              return SshPublicKey.Read(File.OpenRead(certificateFileName));
-            }
-            catch (FileNotFoundException) {
-              // the cert key file is optional
-            }
-
-            var publicKeyFileName = fileName + ".pub";
-
-            try {
-              return SshPublicKey.Read(File.OpenRead(publicKeyFileName));
-            }
-            catch (FileNotFoundException) {
-              // this is optional in most cases
-            }
-
-            var privateKey = SshPrivateKey.Read(File.OpenRead(fileName));
-
-            return privateKey.PublicKey;
-          }
-
         default:
-          throw new ArgumentException("settings has invalid private key location", "settings");
+          throw new NotSupportedException("External key files are not supported. Use a KeePass entry attachment instead.");
       }
     }
 
@@ -294,16 +268,8 @@ namespace KeeAgent
 
             return privateKey;
           }
-        case EntrySettings.LocationType.File: {
-            var fileName = settings.Location.FileName.ExpandEnvironmentVariables();
-
-            var privateKey = SshPrivateKey.Read(File.OpenRead(fileName));
-
-            return privateKey;
-          }
-
         default:
-          throw new ArgumentException("settings has invalid private key location", "settings");
+          throw new NotSupportedException("External key files are not supported. Use a KeePass entry attachment instead.");
       }
     }
 
@@ -314,33 +280,22 @@ namespace KeeAgent
       }
 
       try {
-        if (entry.TryGetSshPublicKey() == null) {
+        var settings = entry.GetKeeAgentSettings();
+        if (settings.Location.SelectedType != EntrySettings.LocationType.Attachment) {
+          return;
+        }
+
+        if (settings.TryGetSshPublicKey(entry.Binaries) == null) {
           try {
-            var settings = entry.GetKeeAgentSettings();
+            var privateKey = new MemoryStream(
+              entry.Binaries.Get(settings.Location.AttachmentName).ReadData());
+            var publicKey = new MemoryStream();
 
-            if (settings.Location.SelectedType == EntrySettings.LocationType.Attachment) {
-              var privateKey = new MemoryStream(
-                entry.Binaries.Get(settings.Location.AttachmentName).ReadData());
-              var publicKey = new MemoryStream();
+            SshPrivateKey.CreatePublicKeyFromPrivateKey(
+              privateKey, publicKey, () => entry.GetPassphrase(), settings.Location.AttachmentName);
 
-              SshPrivateKey.CreatePublicKeyFromPrivateKey(
-                privateKey, publicKey, () => entry.GetPassphrase(), settings.Location.AttachmentName);
-
-              var name = settings.Location.AttachmentName + ".pub";
-              entry.Binaries.Set(name, new ProtectedBinary(false, publicKey.ToArray()));
-            }
-            else if (settings.Location.SelectedType == EntrySettings.LocationType.File) {
-              var fileName = settings.Location.FileName.ExpandEnvironmentVariables();
-
-              if (File.Exists(fileName + ".pub")) {
-                // file was created since we called TryGetSshPublicKey()?
-                throw new InvalidOperationException();
-              }
-
-              SshPrivateKey.CreatePublicKeyFromPrivateKey(
-                File.OpenRead(fileName), File.OpenWrite(fileName + ".pub"),
-                () => entry.GetPassphrase(), settings.Location.AttachmentName);
-            }
+            var name = settings.Location.AttachmentName + ".pub";
+            entry.Binaries.Set(name, new ProtectedBinary(false, publicKey.ToArray()));
           }
           catch (Exception ex) {
             Debug.Fail(ex.ToString());
@@ -489,7 +444,7 @@ namespace KeeAgent
       control.Hide();
       control.Parent.Controls.Add(new Label() {
         Text = Translatable.GlobalConfirmEnabled,
-        ForeColor = SystemColors.GrayText,
+        Enabled = false,
         Location = control.Location,
         Size = control.Size,
       });

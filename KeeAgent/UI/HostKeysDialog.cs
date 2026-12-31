@@ -5,12 +5,27 @@ using System;
 using System.Data;
 using System.Linq;
 using System.Windows.Forms;
+using KeePass.UI;
 using SshAgentLib.Keys;
 
 namespace KeeAgent.UI
 {
-  public partial class HostKeysDialog : Form
+  public partial class HostKeysDialog : Form, IGwmWindow
   {
+    public bool CanCloseWithoutDataLoss { get { return false; } }
+
+    protected override void OnLoad(EventArgs e)
+    {
+      base.OnLoad(e);
+      GlobalWindowManager.AddWindow(this, this);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+      GlobalWindowManager.RemoveWindow(this);
+      base.OnFormClosed(e);
+    }
+
     public HostKeysDialog()
     {
       InitializeComponent();

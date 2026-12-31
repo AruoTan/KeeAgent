@@ -8,6 +8,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using KeePass.Forms;
+using KeePass.UI;
 using KeePass.Util;
 using KeePassLib.Security;
 using SshAgentLib.Extension;
@@ -80,8 +81,9 @@ namespace KeeAgent.UI
         }
 
         pwEntryForm.FormClosing += delegate {
-          while (delayedUpdateKeyInfoTimer.Enabled) {
-            Application.DoEvents();
+          if (delayedUpdateKeyInfoTimer.Enabled) {
+            delayedUpdateKeyInfoTimer.Stop();
+            UpdateKeyInfo();
           }
         };
       }
@@ -93,6 +95,40 @@ namespace KeeAgent.UI
         confirmConstraintCheckBox.ReplaceWithGlobalConfirmMessage();
       }
       UpdateControlStates();
+      LayoutInlineControls();
+    }
+
+    private void LayoutInlineControls()
+    {
+      Control confirmControl = confirmConstraintCheckBox;
+      if (!confirmControl.Visible) {
+        confirmControl = confirmControl.Parent.Controls.OfType<Label>()
+          .FirstOrDefault(label => label.Text == Translatable.GlobalConfirmEnabled) ?? confirmControl;
+      }
+
+      int gap = DpiUtil.ScaleIntX(6);
+      lifetimeConstraintCheckBox.Left = Math.Max(lifetimeConstraintCheckBox.Left,
+        confirmControl.Right + DpiUtil.ScaleIntX(10));
+      lifetimeConstraintNumericUpDown.Left = Math.Max(lifetimeConstraintNumericUpDown.Left,
+        lifetimeConstraintCheckBox.Right + gap);
+      lifetimeConstraintLabel.Left = Math.Max(lifetimeConstraintLabel.Left,
+        lifetimeConstraintNumericUpDown.Right + gap);
+      lifetimeConstraintLabel.Top = lifetimeConstraintNumericUpDown.Top
+        + (lifetimeConstraintNumericUpDown.Height - lifetimeConstraintLabel.Height) / 2;
+
+      int minLeft = Math.Max(label1.Right, label2.Right) + gap;
+      LayoutTextBox(label2, commentTextBox, minLeft);
+      LayoutTextBox(label1, fingerprintTextBox, minLeft);
+    }
+
+    private static void LayoutTextBox(Label label, TextBox textBox, int minLeft)
+    {
+      if (textBox.Left < minLeft && textBox.Right - minLeft >= DpiUtil.ScaleIntX(40)) {
+        int right = textBox.Right;
+        textBox.Left = minLeft;
+        textBox.Width = right - minLeft;
+      }
+      label.Top = textBox.Top + (textBox.Height - label.Height) / 2;
     }
 
     private void UpdateControlStates()
@@ -211,25 +247,18 @@ namespace KeeAgent.UI
 
     private void destinationConstraintDataGridView_EnabledChanged(object sender, EventArgs e)
     {
-      // update styles to make it look disabled
       var dgv = sender as DataGridView;
+      if (dgv == null) {
+        return;
+      }
 
       if (dgv.Enabled) {
-        dgv.DefaultCellStyle.BackColor = SystemColors.Window;
-        dgv.DefaultCellStyle.ForeColor = SystemColors.ControlText;
-        dgv.ColumnHeadersDefaultCellStyle.BackColor = SystemColors.Window;
-        dgv.ColumnHeadersDefaultCellStyle.ForeColor = SystemColors.ControlText;
         dgv.ReadOnly = false;
-        dgv.EnableHeadersVisualStyles = true;
       }
       else {
-        dgv.DefaultCellStyle.BackColor = SystemColors.Control;
-        dgv.DefaultCellStyle.ForeColor = SystemColors.GrayText;
-        dgv.ColumnHeadersDefaultCellStyle.BackColor = SystemColors.Control;
-        dgv.ColumnHeadersDefaultCellStyle.ForeColor = SystemColors.GrayText;
+        dgv.ClearSelection();
         dgv.CurrentCell = null;
         dgv.ReadOnly = true;
-        dgv.EnableHeadersVisualStyles = false;
       }
 
       if (Type.GetType("Mono.Runtime") != null) {

@@ -1,11 +1,26 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Windows.Forms;
+using KeePass.UI;
 
 namespace KeeAgent.UI
 {
-  public partial class DecryptProgressDialog : Form
+  public partial class DecryptProgressDialog : Form, IGwmWindow
   {
+    public bool CanCloseWithoutDataLoss { get { return false; } }
+
+    protected override void OnLoad(EventArgs e)
+    {
+      base.OnLoad(e);
+      GlobalWindowManager.AddWindow(this, this);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+      GlobalWindowManager.RemoveWindow(this);
+      base.OnFormClosed(e);
+    }
+
     private class BackgroundProgress : IProgress<double>
     {
       private BackgroundWorker worker;

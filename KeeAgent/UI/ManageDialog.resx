@@ -117,15 +117,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="dataGridViewTextBoxColumn1.HeaderText" xml:space="preserve">
-    <value>Value</value>
-  </data>
   <metadata name="addButtonMenuStrip.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 17</value>
   </metadata>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="addButtonMenuStrip.Size" type="System.Drawing.Size, System.Drawing">
-    <value>132, 48</value>
+    <value>132, 26</value>
   </data>
   <data name="&gt;&gt;addButtonMenuStrip.Name" xml:space="preserve">
     <value>addButtonMenuStrip</value>
@@ -138,12 +135,6 @@
   </data>
   <data name="addButtonFromKeePassMenuItem.Text" xml:space="preserve">
     <value>From KeePass...</value>
-  </data>
-  <data name="addButtonFromFileMenuItem.Size" type="System.Drawing.Size, System.Drawing">
-    <value>131, 22</value>
-  </data>
-  <data name="addButtonFromFileMenuItem.Text" xml:space="preserve">
-    <value>From File...</value>
   </data>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="keyInfoView.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
@@ -192,22 +183,10 @@
   <data name="$this.Text" xml:space="preserve">
     <value>Manage KeeAgent</value>
   </data>
-  <data name="&gt;&gt;dataGridViewTextBoxColumn1.Name" xml:space="preserve">
-    <value>dataGridViewTextBoxColumn1</value>
-  </data>
-  <data name="&gt;&gt;dataGridViewTextBoxColumn1.Type" xml:space="preserve">
-    <value>System.Windows.Forms.DataGridViewTextBoxColumn, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="&gt;&gt;addButtonFromKeePassMenuItem.Name" xml:space="preserve">
     <value>addButtonFromKeePassMenuItem</value>
   </data>
   <data name="&gt;&gt;addButtonFromKeePassMenuItem.Type" xml:space="preserve">
-    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;addButtonFromFileMenuItem.Name" xml:space="preserve">
-    <value>addButtonFromFileMenuItem</value>
-  </data>
-  <data name="&gt;&gt;addButtonFromFileMenuItem.Type" xml:space="preserve">
     <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">

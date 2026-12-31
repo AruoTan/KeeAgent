@@ -4,6 +4,7 @@
 using System;
 using System.Linq;
 using System.Windows.Forms;
+using KeePass.UI;
 using KeePassLib.Security;
 
 namespace KeeAgent.UI
@@ -11,8 +12,22 @@ namespace KeeAgent.UI
   /// <summary>
   /// Dialog box for managing SSH key file locations.
   /// </summary>
-  public partial class ManageKeyFileDialog : Form
+  public partial class ManageKeyFileDialog : Form, IGwmWindow
   {
+    public bool CanCloseWithoutDataLoss { get { return false; } }
+
+    protected override void OnLoad(EventArgs e)
+    {
+      base.OnLoad(e);
+      GlobalWindowManager.AddWindow(this, this);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+      GlobalWindowManager.RemoveWindow(this);
+      base.OnFormClosed(e);
+    }
+
     /// <summary>
     /// Creates a new key file dialog.
     /// </summary>

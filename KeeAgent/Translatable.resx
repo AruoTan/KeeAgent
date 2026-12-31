@@ -206,9 +206,6 @@
   <data name="GlobalConfirmEnabled" xml:space="preserve">
     <value>*Global confirm enabled*</value>
   </data>
-  <data name="OptionIgnoreMissingExternalKeyFiles" xml:space="preserve">
-    <value>Ignore entries with missing external key files when automatically loading keys</value>
-  </data>
   <data name="OptionDisableKeyDecryptionProgressBar" xml:space="preserve">
     <value>Disable SSH key decryption progress bar</value>
   </data>

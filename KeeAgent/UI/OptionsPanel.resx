@@ -126,13 +126,13 @@
   </data>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="customListViewEx.Location" type="System.Drawing.Point, System.Drawing">
-    <value>12, 88</value>
+    <value>6, 46</value>
   </data>
   <data name="customListViewEx.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="customListViewEx.Size" type="System.Drawing.Size, System.Drawing">
-    <value>1080, 216</value>
+    <value>540, 112</value>
   </data>
   <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="customListViewEx.TabIndex" type="System.Int32, mscorlib">
@@ -151,13 +151,13 @@
     <value>4</value>
   </data>
   <data name="modeComboBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>316, 23</value>
+    <value>186, 12</value>
   </data>
   <data name="modeComboBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="modeComboBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>238, 33</value>
+    <value>119, 21</value>
   </data>
   <data name="modeComboBox.TabIndex" type="System.Int32, mscorlib">
     <value>17</value>
@@ -178,13 +178,13 @@
     <value>True</value>
   </data>
   <data name="modeLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>12, 29</value>
+    <value>6, 15</value>
   </data>
   <data name="modeLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 0, 6, 0</value>
+    <value>3, 0, 3, 0</value>
   </data>
   <data name="modeLabel.Size" type="System.Drawing.Size, System.Drawing">
-    <value>299, 25</value>
+    <value>150, 13</value>
   </data>
   <data name="modeLabel.TabIndex" type="System.Int32, mscorlib">
     <value>18</value>
@@ -208,13 +208,13 @@
     <value>Top, Right</value>
   </data>
   <data name="helpButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>1046, 17</value>
+    <value>523, 9</value>
   </data>
   <data name="helpButton.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="helpButton.Size" type="System.Drawing.Size, System.Drawing">
-    <value>50, 48</value>
+    <value>25, 25</value>
   </data>
   <data name="helpButton.TabIndex" type="System.Int32, mscorlib">
     <value>19</value>
@@ -244,13 +244,13 @@
     <value>NoControl</value>
   </data>
   <data name="msysPathBrowseButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>916, 171</value>
+    <value>458, 89</value>
   </data>
   <data name="msysPathBrowseButton.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="msysPathBrowseButton.Size" type="System.Drawing.Size, System.Drawing">
-    <value>150, 44</value>
+    <value>75, 23</value>
   </data>
   <data name="msysPathBrowseButton.TabIndex" type="System.Int32, mscorlib">
     <value>9</value>
@@ -280,13 +280,13 @@
     <value>NoControl</value>
   </data>
   <data name="wslSocketPathBrowseButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>916, 265</value>
+    <value>458, 138</value>
   </data>
   <data name="wslSocketPathBrowseButton.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="wslSocketPathBrowseButton.Size" type="System.Drawing.Size, System.Drawing">
-    <value>150, 44</value>
+    <value>75, 23</value>
   </data>
   <data name="wslSocketPathBrowseButton.TabIndex" type="System.Int32, mscorlib">
     <value>8</value>
@@ -316,13 +316,13 @@
     <value>NoControl</value>
   </data>
   <data name="cygwinPathBrowseButton.Location" type="System.Drawing.Point, System.Drawing">
-    <value>916, 77</value>
+    <value>458, 40</value>
   </data>
   <data name="cygwinPathBrowseButton.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="cygwinPathBrowseButton.Size" type="System.Drawing.Size, System.Drawing">
-    <value>150, 44</value>
+    <value>75, 23</value>
   </data>
   <data name="cygwinPathBrowseButton.TabIndex" type="System.Int32, mscorlib">
     <value>8</value>
@@ -349,13 +349,13 @@
     <value>False</value>
   </data>
   <data name="msysSocketPathTextBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>134, 175</value>
+    <value>67, 91</value>
   </data>
   <data name="msysSocketPathTextBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="msysSocketPathTextBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>766, 31</value>
+    <value>383, 20</value>
   </data>
   <data name="msysSocketPathTextBox.TabIndex" type="System.Int32, mscorlib">
     <value>7</value>
@@ -379,13 +379,13 @@
     <value>NoControl</value>
   </data>
   <data name="msysSocketPathLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>58, 181</value>
+    <value>29, 94</value>
   </data>
   <data name="msysSocketPathLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 0, 6, 0</value>
+    <value>3, 0, 3, 0</value>
   </data>
   <data name="msysSocketPathLabel.Size" type="System.Drawing.Size, System.Drawing">
-    <value>62, 25</value>
+    <value>31, 13</value>
   </data>
   <data name="msysSocketPathLabel.TabIndex" type="System.Int32, mscorlib">
     <value>6</value>
@@ -412,13 +412,13 @@
     <value>False</value>
   </data>
   <data name="wslSocketPathTextBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>134, 269</value>
+    <value>67, 140</value>
   </data>
   <data name="wslSocketPathTextBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="wslSocketPathTextBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>766, 31</value>
+    <value>383, 20</value>
   </data>
   <data name="wslSocketPathTextBox.TabIndex" type="System.Int32, mscorlib">
     <value>5</value>
@@ -442,13 +442,13 @@
     <value>False</value>
   </data>
   <data name="cygwinSocketPathTextBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>134, 81</value>
+    <value>67, 42</value>
   </data>
   <data name="cygwinSocketPathTextBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="cygwinSocketPathTextBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>766, 31</value>
+    <value>383, 20</value>
   </data>
   <data name="cygwinSocketPathTextBox.TabIndex" type="System.Int32, mscorlib">
     <value>5</value>
@@ -472,13 +472,13 @@
     <value>NoControl</value>
   </data>
   <data name="wslSocketPathLabel.Location" type="System.Drawing.Point, System.Drawing">
-    <value>58, 275</value>
+    <value>29, 143</value>
   </data>
   <data name="wslSocketPathLabel.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 0, 6, 0</value>
+    <value>3, 0, 3, 0</value>
   </data>
   <data name="wslSocketPathLabel.Size" type="System.Drawing.Size, System.Drawing">
-    <value>62, 25</value>
+    <value>31, 13</value>
   </data>
   <data name="wslSocketPathLabel.TabIndex" type="System.Int32, mscorlib">
     <value>3</value>
@@ -505,13 +505,13 @@
     <value>NoControl</value>
   </data>
   <data name="useMsysSocketCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>26, 131</value>
+    <value>13, 68</value>
   </data>
   <data name="useMsysSocketCheckBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="useMsysSocketCheckBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>404, 29</value>
+    <value>202, 17</value>
   </data>
   <data name="useMsysSocketCheckBox.TabIndex" type="System.Int32, mscorlib">
     <value>4</value>
@@ -538,13 +538,13 @@
     <value>NoControl</value>
   </data>
   <data name="useWslSocketCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>26, 225</value>
+    <value>13, 117</value>
   </data>
   <data name="useWslSocketCheckBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="useWslSocketCheckBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>373, 29</value>
+    <value>187, 17</value>
   </data>
   <data name="useWslSocketCheckBox.TabIndex" type="System.Int32, mscorlib">
     <value>2</value>
@@ -568,13 +568,13 @@
     <value>True</value>
   </data>
   <data name="label3.Location" type="System.Drawing.Point, System.Drawing">
-    <value>58, 87</value>
+    <value>29, 45</value>
   </data>
   <data name="label3.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 0, 6, 0</value>
+    <value>3, 0, 3, 0</value>
   </data>
   <data name="label3.Size" type="System.Drawing.Size, System.Drawing">
-    <value>62, 25</value>
+    <value>31, 13</value>
   </data>
   <data name="label3.TabIndex" type="System.Int32, mscorlib">
     <value>3</value>
@@ -598,13 +598,13 @@
     <value>True</value>
   </data>
   <data name="useCygwinSocketCheckBox.Location" type="System.Drawing.Point, System.Drawing">
-    <value>26, 37</value>
+    <value>13, 19</value>
   </data>
   <data name="useCygwinSocketCheckBox.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="useCygwinSocketCheckBox.Size" type="System.Drawing.Size, System.Drawing">
-    <value>753, 29</value>
+    <value>377, 17</value>
   </data>
   <data name="useCygwinSocketCheckBox.TabIndex" type="System.Int32, mscorlib">
     <value>2</value>
@@ -631,13 +631,13 @@
     <value>True</value>
   </data>
   <data name="label1.Location" type="System.Drawing.Point, System.Drawing">
-    <value>12, 325</value>
+    <value>6, 169</value>
   </data>
   <data name="label1.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 0, 6, 0</value>
+    <value>3, 0, 3, 0</value>
   </data>
   <data name="label1.Size" type="System.Drawing.Size, System.Drawing">
-    <value>668, 25</value>
+    <value>334, 13</value>
   </data>
   <data name="label1.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
@@ -658,16 +658,16 @@
     <value>12</value>
   </data>
   <data name="groupBox1.Location" type="System.Drawing.Point, System.Drawing">
-    <value>14, 319</value>
+    <value>7, 166</value>
   </data>
   <data name="groupBox1.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="groupBox1.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="groupBox1.Size" type="System.Drawing.Size, System.Drawing">
-    <value>1078, 362</value>
+    <value>539, 188</value>
   </data>
   <data name="groupBox1.TabIndex" type="System.Int32, mscorlib">
     <value>20</value>
@@ -691,16 +691,16 @@
     <value>True</value>
   </metadata>
   <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
-    <value>12, 25</value>
+    <value>6, 13</value>
   </data>
   <data name="$this.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="$this.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>6, 6, 6, 6</value>
+    <value>3, 3, 3, 3</value>
   </data>
   <data name="$this.Size" type="System.Drawing.Size, System.Drawing">
-    <value>1108, 692</value>
+    <value>554, 360</value>
   </data>
   <data name="&gt;&gt;columnHeader.Name" xml:space="preserve">
     <value>columnHeader</value>

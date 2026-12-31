@@ -34,79 +34,45 @@ namespace KeeAgent.UI
         return null;
       }
 
-      if (!location.SelectedType.HasValue) {
-        return "No private key file type is selected. Select an option and try again.";
+      if (!location.SelectedType.HasValue || location.SelectedType.Value != EntrySettings.LocationType.Attachment) {
+        return "Only KeePass entry attachments are supported. Select an attachment and try again.";
       }
 
-      if (location.SelectedType.Value == EntrySettings.LocationType.Attachment) {
-        var attachment = getAttachment(location.AttachmentName);
+      var attachment = getAttachment(location.AttachmentName);
 
-        if (attachment == null) {
-          return string.Format(
-            "Attachment '{0}' is missing.", location.AttachmentName);
-        }
-
-        SshPrivateKey privateKey;
-
-        try {
-          privateKey = SshPrivateKey.Read(new MemoryStream(attachment.ReadData()));
-        }
-        catch {
-          return string.Format(
-            "attachment '{0}' is not a supported private key file.", location.AttachmentName);
-        }
-
-        SshPublicKey publicKey = privateKey.PublicKey;
-
-        var certAttachment = getAttachment(location.AttachmentName + "-cert.pub");
-
-        if (certAttachment != null) {
-          publicKey = SshPublicKey.Read(new MemoryStream(certAttachment.ReadData()));
-        }
-
-        var pubAttachment = getAttachment(location.AttachmentName + ".pub");
-
-        if (pubAttachment != null) {
-          publicKey = SshPublicKey.Read(new MemoryStream(pubAttachment.ReadData()));
-        }
-
-        if (publicKey == null) {
-          return string.Format(
-            "This file uses a legacy format that requires a '{0}.pub' file in the same location.",
-            location.AttachmentName);
-        }
+      if (attachment == null) {
+        return string.Format(
+          "Attachment '{0}' is missing.", location.AttachmentName);
       }
 
-      if (location.SelectedType.Value == EntrySettings.LocationType.File) {
-        var file = location.FileName.ExpandEnvironmentVariables();
+      SshPrivateKey privateKey;
 
-        if (!File.Exists(file)) {
-          return string.Format("The private key file '{0}' does not exist.", file);
-        }
+      try {
+        privateKey = SshPrivateKey.Read(new MemoryStream(attachment.ReadData()));
+      }
+      catch {
+        return string.Format(
+          "attachment '{0}' is not a supported private key file.", location.AttachmentName);
+      }
 
-        SshPrivateKey privateKey;
+      SshPublicKey publicKey = privateKey.PublicKey;
 
-        try {
-          privateKey = SshPrivateKey.Read(File.OpenRead(file));
-        }
-        catch {
-          return string.Format("'{0}' is not a supported private key file.", file);
-        }
+      var certAttachment = getAttachment(location.AttachmentName + "-cert.pub");
 
-        SshPublicKey publicKey = privateKey.PublicKey;
+      if (certAttachment != null) {
+        publicKey = SshPublicKey.Read(new MemoryStream(certAttachment.ReadData()));
+      }
 
-        if (File.Exists(file + "-cert.pub")) {
-          publicKey = SshPublicKey.Read(File.OpenRead(file + "-cert.pub"));
-        }
-        else if (File.Exists(file + ".pub")) {
-          publicKey = SshPublicKey.Read(File.OpenRead(file + ".pub"));
-        }
+      var pubAttachment = getAttachment(location.AttachmentName + ".pub");
 
-        if (publicKey == null) {
-          return string.Format(
-            "This file uses a legacy format that requires a '{0}.pub' file in the same location.",
-            file);
-        }
+      if (pubAttachment != null) {
+        publicKey = SshPublicKey.Read(new MemoryStream(pubAttachment.ReadData()));
+      }
+
+      if (publicKey == null) {
+        return string.Format(
+          "This file uses a legacy format that requires a '{0}.pub' file in the same location.",
+          location.AttachmentName);
       }
 
       return null;

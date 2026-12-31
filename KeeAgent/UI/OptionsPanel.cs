@@ -17,10 +17,14 @@ namespace KeeAgent.UI
     KeeAgentExt ext;
     CheckedLVItemDXList optionsList;
     bool isUnix;
+    private bool isLoaded;
+    private int baseModeComboBoxWidth;
 
     public OptionsPanel(KeeAgentExt ext)
     {
       InitializeComponent();
+      modeLabel.SizeChanged += (s, e) => LayoutInlineControls();
+      this.Resize += (s, e) => LayoutInlineControls();
       if (Type.GetType("Mono.Runtime") != null) {
         const int xOffset = -30;
         const int yOffset = -30;
@@ -60,8 +64,6 @@ namespace KeeAgent.UI
       optionsList = new CheckedLVItemDXList(customListViewEx, true);
       var optionsGroup = new ListViewGroup("common", "Options");
       customListViewEx.Groups.Add(optionsGroup);
-      optionsList.CreateItem(ext.Options, "IgnoreMissingExternalKeyFiles",
-        optionsGroup, Translatable.OptionIgnoreMissingExternalKeyFiles);
       optionsList.CreateItem(ext.Options, "DisableKeyDecryptionProgressBar",
         optionsGroup, Translatable.OptionDisableKeyDecryptionProgressBar);
 
@@ -83,8 +85,8 @@ namespace KeeAgent.UI
           agentModeOptionsGroup, Translatable.OptionUseWindowsOpenSshPipe);
       }
 
-      columnHeader.Width = customListViewEx.ClientRectangle.Width -
-        UIUtil.GetVScrollBarWidth() - 1;
+      UpdateOptionsListColumnWidth();
+      customListViewEx.Resize += (s, e) => UpdateOptionsListColumnWidth();
       if (isUnix) {
         groupBox1.Text = "Agent mode socket file";
         useCygwinSocketCheckBox.Visible = false;
@@ -111,9 +113,55 @@ namespace KeeAgent.UI
       optionsList.UpdateData(false);
     }
 
+    private void UpdateOptionsListColumnWidth()
+    {
+      columnHeader.Width = Math.Max(0, customListViewEx.ClientRectangle.Width -
+        UIUtil.GetVScrollBarWidth() - 1);
+    }
+
+    private void LayoutInlineControls()
+    {
+      if (!isLoaded || !IsHandleCreated || Width <= 0) {
+        return;
+      }
+
+      int gap = DpiUtil.ScaleIntX(8);
+      int desiredLeft = modeLabel.Right + gap;
+      modeComboBox.Left = desiredLeft;
+      int targetWidth = baseModeComboBoxWidth > 0 ? baseModeComboBoxWidth : DpiUtil.ScaleIntX(119);
+      int minWidth = DpiUtil.ScaleIntX(80);
+      int available = helpButton.Left - gap - desiredLeft;
+      if (available >= minWidth) {
+        modeComboBox.Width = Math.Min(targetWidth, available);
+      }
+      else {
+        modeComboBox.Width = targetWidth;
+      }
+      modeLabel.Top = modeComboBox.Top + (modeComboBox.Height - modeLabel.Height) / 2;
+
+      int minLeft = Math.Max(label3.Right, Math.Max(msysSocketPathLabel.Right,
+        wslSocketPathLabel.Right)) + DpiUtil.ScaleIntX(6);
+      LayoutTextBox(label3, cygwinSocketPathTextBox, minLeft);
+      LayoutTextBox(msysSocketPathLabel, msysSocketPathTextBox, minLeft);
+      LayoutTextBox(wslSocketPathLabel, wslSocketPathTextBox, minLeft);
+    }
+
+    private static void LayoutTextBox(Label label, TextBox textBox, int minLeft)
+    {
+      if (textBox.Left < minLeft && textBox.Right - minLeft >= DpiUtil.ScaleIntX(40)) {
+        int right = textBox.Right;
+        textBox.Left = minLeft;
+        textBox.Width = right - minLeft;
+      }
+      label.Top = textBox.Top + (textBox.Height - label.Height) / 2;
+    }
+
     protected override void OnLoad(EventArgs e)
     {
       base.OnLoad(e);
+      baseModeComboBoxWidth = Math.Max(modeComboBox.Width, DpiUtil.ScaleIntX(119));
+      isLoaded = true;
+      LayoutInlineControls();
       if (ParentForm != null) {
         ParentForm.FormClosing += (sender, e2) => {
           if (ParentForm.DialogResult == DialogResult.OK) {
