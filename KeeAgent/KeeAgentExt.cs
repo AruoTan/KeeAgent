@@ -40,6 +40,7 @@ namespace KeeAgent
     List<ISshKey> removeKeyList;
     UIHelper uiHelper;
     bool saveBeforeCloseQuestionMessageShown = false;
+    readonly Dictionary<string, PwUuid> keyEntryUuidMap = new Dictionary<string, PwUuid>();
     Dictionary<string, KeyFileInfo> keyFileMap = new Dictionary<string, KeyFileInfo>();
     KeeAgentColumnProvider columnProvider;
     KeeAgentUiThread _uiThread;
@@ -872,7 +873,7 @@ namespace KeeAgent
 
     private void PageantAgent_KeyRemoved(object sender, SshKeyEventArgs e)
     {
-      RemoveKey(e.Key);
+      ForgetKey(e.Key.GetSha256Fingerprint());
     }
 
     private readonly object unlockOnActivitySyncRoot = new object(); // used in PageantAgent_MessageReceived as a sync root
@@ -1049,7 +1050,9 @@ namespace KeeAgent
 
         try {
           var key = e.Context.Entry.TryGetSshPublicKey();
-          path = keyFileMap[key.Sha256Fingerprint].Path;
+          lock (keyFileMap) {
+            path = keyFileMap[key.Sha256Fingerprint].Path;
+          }
         }
         catch (Exception ex) {
           Debug.Fail(ex.Message);
@@ -1119,6 +1122,11 @@ namespace KeeAgent
         }
 
         agent.AddKey(key);
+        if (entry != null) {
+          lock (keyEntryUuidMap) {
+            keyEntryUuidMap[key.GetSha256Fingerprint()] = entry.Uuid;
+          }
+        }
 
         if (settings.Location.SelectedType == EntrySettings.LocationType.Attachment
           && settings.Location.SaveAttachmentToTempFile) {
@@ -1133,7 +1141,9 @@ namespace KeeAgent
             File.WriteAllBytes(fileName, data);
             // try to set unix file permissions required by OpenSSH ssh-agent
             Util.TryChmod(fileName, Convert.ToInt32("600", 8));
-            keyFileMap[key.GetSha256Fingerprint()] = new KeyFileInfo(fileName, true);
+            lock (keyFileMap) {
+              keyFileMap[key.GetSha256Fingerprint()] = new KeyFileInfo(fileName, true);
+            }
           }
           catch (Exception ex) {
             MessageService.ShowWarning(ex.Message);
@@ -1206,17 +1216,104 @@ namespace KeeAgent
     {
       agent.RemoveKey(key);
 
-      var fingerprint = key.GetSha256Fingerprint();
+      ForgetKey(key.GetSha256Fingerprint());
+    }
 
-      if (keyFileMap.ContainsKey(fingerprint) && keyFileMap[fingerprint].IsTemporary) {
+    void ForgetKey(string fingerprint)
+    {
+      lock (keyEntryUuidMap) {
+        keyEntryUuidMap.Remove(fingerprint);
+      }
+      DeleteTemporaryFile(fingerprint);
+    }
+
+    void DeleteTemporaryFile(string fingerprint)
+    {
+      KeyFileInfo file;
+      lock (keyFileMap) {
+        if (!keyFileMap.TryGetValue(fingerprint, out file) || !file.IsTemporary) {
+          return;
+        }
         try {
-          File.Delete(keyFileMap[fingerprint].Path);
-          keyFileMap.Remove(fingerprint);
+          File.Delete(file.Path);
         }
         catch (Exception ex) {
           Debug.Fail(ex.Message, ex.StackTrace);
         }
+        keyFileMap.Remove(fingerprint);
       }
+    }
+
+    internal void RemoveAllKeys()
+    {
+      agent.RemoveAllKeys();
+      lock (keyFileMap) {
+        foreach (var fingerprint in keyFileMap.Keys.ToArray()) {
+          DeleteTemporaryFile(fingerprint);
+        }
+      }
+      lock (keyEntryUuidMap) {
+        keyEntryUuidMap.Clear();
+      }
+    }
+
+    internal bool TryFindEntryForKey(ISshKey key, out PwDatabase foundDatabase, out PwEntry foundEntry)
+    {
+      foundDatabase = null;
+      foundEntry = null;
+      if (key == null) return false;
+
+      var databases = pluginHost.MainWindow.DocumentManager.GetOpenDatabases();
+      PwUuid uuid;
+      lock (keyEntryUuidMap) {
+        keyEntryUuidMap.TryGetValue(key.GetSha256Fingerprint(), out uuid);
+      }
+      if (uuid != null) {
+        foreach (var db in databases) {
+          var entry = db.RootGroup.FindEntry(uuid, true);
+          if (entry == null) continue;
+          foundDatabase = db;
+          foundEntry = entry;
+          return true;
+        }
+      }
+
+      var targetBlob = key.GetPublicKeyBlob();
+      foreach (var db in databases) {
+        foreach (var entry in db.RootGroup.GetEntries(true)) {
+          try {
+            if (!entry.GetKeeAgentSettings().AllowUseOfSshKey) continue;
+            var pubKey = entry.TryGetSshPublicKey();
+            if (pubKey == null || !pubKey.Matches(targetBlob)) continue;
+            foundDatabase = db;
+            foundEntry = entry;
+            return true;
+          }
+          catch (Exception ex) {
+            // An unreadable entry should not prevent matching later entries.
+            Debug.WriteLine(ex.Message);
+          }
+        }
+      }
+      return false;
+    }
+
+    internal bool TryLocateEntryForKey(ISshKey key)
+    {
+      PwDatabase db;
+      PwEntry entry;
+      if (!TryFindEntryForKey(key, out db, out entry)) return false;
+      var mainWindow = pluginHost.MainWindow;
+      var doc = mainWindow.DocumentManager.FindDocument(db);
+      if (doc == null) return false;
+      mainWindow.UpdateUI(false, doc, true, entry.ParentGroup, true, entry.ParentGroup, false);
+      // SelectEntry is private in KeePass 2.50.
+      var selection = new KeePassLib.Collections.PwObjectList<PwEntry>();
+      selection.Add(entry);
+      mainWindow.SelectEntries(selection, true, true);
+      mainWindow.EnsureVisibleEntry(entry.Uuid);
+      mainWindow.EnsureVisibleForegroundWindow(true, true);
+      return true;
     }
 
     IEnumerable<ISshKey> FilterKeyList(IEnumerable<ISshKey> list)

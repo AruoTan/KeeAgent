@@ -123,6 +123,9 @@
     <Compile Include="UI\SystemIcon.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="UI\AgentPassphraseDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="UI\ManageDialog.cs">
       <SubType>Form</SubType>
     </Compile>
