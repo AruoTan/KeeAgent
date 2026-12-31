@@ -1,3 +1,10 @@
+v0.13.10
+-------
+* Show all KeeAgent-enabled entries from open databases in the Manage KeeAgent dialog with an Enabled/Disabled status column, alongside any external loaded keys.
+* Replace Remove/Remove All with Enable, Disable, and Disable All so disabling a KeePass-backed key unloads it from the SSH agent while keeping the entry in place for quick re-enabling.
+* Support stable ascending/descending sorting across all columns, keep double-click to locate entries in KeePass (including disabled entries), and preserve selection focus and range selection anchor across refreshes and sorting.
+* Allow viewing and copying public key details (MD5, SHA256, authorized_keys) for disabled KeePass entries and add Ctrl+A select-all support in the key list.
+
 v0.13.9
 -------
 * Support SSH keys only as attachments. Remove external key file support while preserving deserialization of existing .kdbx metadata.
