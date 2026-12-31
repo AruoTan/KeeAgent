@@ -336,7 +336,7 @@ namespace KeeAgent
         return;
       }
 
-      UpdateEntryMenuItem(menuItem);
+      UpdateEntryMenuItem(menuItem, menu.DropDownItems);
     }
 
     private void GroupMenu_DropDownOpening(object sender, EventArgs e)
@@ -521,7 +521,7 @@ namespace KeeAgent
         Debug.Fail("could not find entry menu item");
         return;
       }
-      UpdateEntryMenuItem(menuItem);
+      UpdateEntryMenuItem(menuItem, menu.Items);
     }
 
     private void GroupContextMenu_Opening(object sender, CancelEventArgs e)
@@ -587,14 +587,37 @@ namespace KeeAgent
       }
     }
 
-    private void UpdateEntryMenuItem(ToolStripMenuItem entryMenuItem)
+    private static bool HasSshKeyAttachment(PwEntry entry)
     {
+      if (entry == null) {
+        return false;
+      }
+
+      EntrySettings settings;
+      try {
+        settings = entry.GetKeeAgentSettings();
+      }
+      catch (Exception ex) {
+        Debug.WriteLine(ex.Message);
+        return false;
+      }
+
+      return settings != null && settings.AllowUseOfSshKey && settings.Location != null &&
+        settings.Location.SelectedType == EntrySettings.LocationType.Attachment &&
+        !string.IsNullOrWhiteSpace(settings.Location.AttachmentName) &&
+        entry.Binaries != null && entry.Binaries.Get(settings.Location.AttachmentName) != null;
+    }
+
+    private void UpdateEntryMenuItem(ToolStripMenuItem entryMenuItem, ToolStripItemCollection parentItems)
+    {
+      entryMenuItem.Visible = false;
       entryMenuItem.Enabled = false;
       entryMenuItem.Text = Translatable.LoadKeyContextMenuItem;
       var selectedEntries = pluginHost.MainWindow.GetSelectedEntries();
       if (selectedEntries != null) {
         foreach (var entry in selectedEntries) {
-          if (entry.GetKeeAgentSettings().AllowUseOfSshKey) {
+          if (HasSshKeyAttachment(entry)) {
+            entryMenuItem.Visible = true;
             var agentModeAgent = agent as Agent;
             if (agentModeAgent != null && agentModeAgent.IsLocked) {
               entryMenuItem.Text = Translatable.StatusLocked;
@@ -602,9 +625,45 @@ namespace KeeAgent
             else {
               entryMenuItem.Enabled = true;
             }
-            return;
+            break;
           }
         }
+      }
+      UpdatePluginSeparatorVisibility(parentItems, entryMenuItem);
+    }
+
+    private static void UpdatePluginSeparatorVisibility(ToolStripItemCollection items, ToolStripMenuItem entryMenuItem)
+    {
+      if (items == null || entryMenuItem == null) {
+        return;
+      }
+      var index = items.IndexOf(entryMenuItem);
+      if (index < 0) {
+        return;
+      }
+
+      for (var sepIndex = index - 1; sepIndex >= 0; sepIndex--) {
+        var sep = items[sepIndex] as ToolStripSeparator;
+        if (sep == null) {
+          continue;
+        }
+        if (!string.IsNullOrEmpty(sep.Name)) {
+          return;
+        }
+
+        var hasVisibleItemAfter = false;
+        for (var i = sepIndex + 1; i < items.Count; i++) {
+          if (items[i] is ToolStripSeparator) {
+            break;
+          }
+          // Visible depends on the parent menu, which is still opening.
+          if (items[i].Available) {
+            hasVisibleItemAfter = true;
+            break;
+          }
+        }
+        sep.Visible = hasVisibleItemAfter;
+        break;
       }
     }
 
@@ -615,8 +674,7 @@ namespace KeeAgent
         return;
       }
       foreach (var entry in selectedEntries) {
-        var settings = entry.GetKeeAgentSettings();
-        if (settings.AllowUseOfSshKey) {
+        if (HasSshKeyAttachment(entry)) {
           try {
             AddEntry(entry, null);
           }
