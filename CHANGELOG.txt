@@ -1,3 +1,9 @@
+v0.13.11
+--------
+* Remove the unused "Load SSH Key and Open URL" entry menu item and its obsolete resource string.
+* Show "Load SSH Key" (Ctrl+M) directly in KeePass's Entry menu and entry context menu instead of inside a single-item KeeAgent submenu.
+* Prevent duplicate subscriptions to entry and group menu opening events and unsubscribe when the plugin terminates.
+
 v0.13.10
 -------
 * Show all KeeAgent-enabled entries from open databases in the Manage KeeAgent dialog with an Enabled/Disabled status column, alongside any external loaded keys.
