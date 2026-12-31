@@ -14,7 +14,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using dlech.SshAgentLib;
-using dlech.SshAgentLib.WinForms;
 using KeeAgent.Properties;
 using KeeAgent.UI;
 using KeePass.App;
@@ -32,7 +31,6 @@ namespace KeeAgent
   public sealed partial class KeeAgentExt : Plugin
   {
     internal IPluginHost pluginHost;
-    internal bool debug;
     internal IAgent agent;
 
     ToolStripMenuItem keeAgentMenuItem;
@@ -41,16 +39,13 @@ namespace KeeAgent
     UIHelper uiHelper;
     bool saveBeforeCloseQuestionMessageShown = false;
     readonly Dictionary<string, PwUuid> keyEntryUuidMap = new Dictionary<string, PwUuid>();
-    Dictionary<string, KeyFileInfo> keyFileMap = new Dictionary<string, KeyFileInfo>();
+    Dictionary<string, string> keyFileMap = new Dictionary<string, string>();
     KeeAgentColumnProvider columnProvider;
     KeeAgentUiThread _uiThread;
 
     const string pluginNamespace = "KeeAgent";
     const string alwaysConfirmOptionName = pluginNamespace + ".AlwaysConfirm";
     const string showBalloonOptionName = pluginNamespace + ".ShowBalloon";
-    const string notificationOptionName = pluginNamespace + ".Notification";
-    const string logginEnabledOptionName = pluginNamespace + ".LoggingEnabled";
-    const string logFileNameOptionName = pluginNamespace + ".LogFileName";
     const string agentModeOptionName = pluginNamespace + ".AgentMode";
     const string unlockOnActivityOptionName = pluginNamespace + ".UnlockOnActivity";
     const string useCygwinSocketOptionName = pluginNamespace + ".UseCygwinSocket";
@@ -72,18 +67,6 @@ namespace KeeAgent
     const string entryMenuLoadSubmenuItemName = "KeeAgentEntryMenuLoadSubmenuItem";
     const string entryMenuUrlSubmenuItemName = "KeeAgentEntryMenuUrlSubmenuItem";
 
-    class KeyFileInfo
-    {
-      public KeyFileInfo(string path, bool isTemporary)
-      {
-        Path = path;
-        IsTemporary = isTemporary;
-      }
-
-      public string Path { get; private set; }
-      public bool IsTemporary { get; private set; }
-    }
-
     public Options Options { get; private set; }
 
     public override bool Initialize(IPluginHost host)
@@ -91,14 +74,10 @@ namespace KeeAgent
       pluginHost = host;
       uiHelper = new UIHelper(pluginHost);
       removeKeyList = new List<ISshKey>();
-      debug = (pluginHost
-          .CommandLineArgs[AppDefs.CommandLineOptions.Debug] != null);
 
       CustomResourceManager.Override(typeof(Resources));
 
       LoadOptions();
-
-      if (debug) Log("Loading KeeAgent...");
 
       var isWindows = Environment.OSVersion.Platform == PlatformID.Win32NT;
       var domainSocketPath =
@@ -126,7 +105,7 @@ namespace KeeAgent
                 pagent.ConfirmUserPermissionCallback = ConfirmUserPermissionCallback;
               } else {
                 pagent.FilterKeyListCallback = FilterKeyListMono;
-                pagent.ConfirmUserPermissionCallback = Default.ConfirmCallback;
+                pagent.ConfirmUserPermissionCallback = ConfirmKeyUseDialog.Confirm;
               }
               agent = pagent;
               if (Options.UseCygwinSocket) {
@@ -165,7 +144,7 @@ namespace KeeAgent
                 unixAgent.ConfirmUserPermissionCallback = ConfirmUserPermissionCallback;
               } else {
                 unixAgent.FilterKeyListCallback = FilterKeyListMono;
-                unixAgent.ConfirmUserPermissionCallback = Default.ConfirmCallback;
+                unixAgent.ConfirmUserPermissionCallback = ConfirmKeyUseDialog.Confirm;
               }
               agent = unixAgent;
               if (Options.UnixSocketPath == null) {
@@ -228,7 +207,7 @@ namespace KeeAgent
       string toHost)
     {
       var result = false;
-      _uiThread.Invoke(() => result = Default.ConfirmCallback(key, process, user, fromHost, toHost));
+      _uiThread.Invoke(() => result = ConfirmKeyUseDialog.Confirm(key, process, user, fromHost, toHost));
       return result;
     }
 
@@ -244,7 +223,6 @@ namespace KeeAgent
         columnProvider.Dispose();
         columnProvider = null;
       }
-      if (debug) Log("Terminating KeeAgent");
       var agentModeAgent = agent as Agent;
       if (agentModeAgent != null) {
         // need to shutdown agent or app won't exit
@@ -634,8 +612,6 @@ namespace KeeAgent
       var config = pluginHost.CustomConfig;
       config.SetBool(alwaysConfirmOptionName, Options.AlwaysConfirm);
       config.SetString(showBalloonOptionName, Options.ShowBalloon.ToString());
-      config.SetBool(logginEnabledOptionName, Options.LoggingEnabled);
-      config.SetString(logFileNameOptionName, Options.LogFileName);
       config.SetString(agentModeOptionName, Options.AgentMode.ToString());
       config.SetBool(unlockOnActivityOptionName, Options.UnlockOnActivity);
       config.SetBool(useCygwinSocketOptionName, Options.UseCygwinSocket);
@@ -659,7 +635,6 @@ namespace KeeAgent
 
       Options.AlwaysConfirm = config.GetBool(alwaysConfirmOptionName, false);
       Options.ShowBalloon = config.GetBool(showBalloonOptionName, true);
-      Options.LoggingEnabled = config.GetBool(logginEnabledOptionName, false);
       Options.UnlockOnActivity = config.GetBool(unlockOnActivityOptionName, false);
       Options.UseCygwinSocket = config.GetBool(useCygwinSocketOptionName, false);
       Options.CygwinSocketPath = config.GetString(cygwinSocketPathOptionName);
@@ -674,18 +649,6 @@ namespace KeeAgent
       Options.DisableKeyDecryptionProgressBar = config.GetBool(disableKeyDecryptionProgressBarName, false);
       Options.PreferSshPassphraseField = config.GetBool(preferSshPassphraseFieldOptionName, true);
 
-      string defaultLogFileNameValue = Path.Combine(
-          Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-          "KeeAgent.log");
-      string configFileLogFileNameValue =
-          config.GetString(logFileNameOptionName);
-      if (string.IsNullOrEmpty(configFileLogFileNameValue)) {
-        Options.LogFileName = defaultLogFileNameValue;
-      }
-      else {
-        Options.LogFileName = configFileLogFileNameValue;
-      }
-
       AgentMode configAgentMode;
       if (Enum.TryParse<AgentMode>(config.GetString(agentModeOptionName),
         out configAgentMode)) {
@@ -693,23 +656,6 @@ namespace KeeAgent
       }
       else {
         Options.AgentMode = AgentMode.Auto;
-      }
-
-      /* the Notification option is obsolete, so we read it and then clear it. */
-      NotificationOptions configFileNotificationValue;
-      if (Enum.TryParse<NotificationOptions>(config
-        .GetString(notificationOptionName), out configFileNotificationValue)) {
-
-        switch (configFileNotificationValue) {
-          case NotificationOptions.AlwaysAsk:
-          case NotificationOptions.AskOnce:
-            Options.AlwaysConfirm = true;
-            break;
-          case NotificationOptions.Never:
-            Options.ShowBalloon = false;
-            break;
-        }
-        config.SetString(notificationOptionName, string.Empty);
       }
     }
 
@@ -833,17 +779,6 @@ namespace KeeAgent
       var optionsForm = sender as OptionsForm;
       if (optionsForm != null && optionsForm.DialogResult == DialogResult.OK) {
         SaveGlobalOptions();
-      }
-    }
-
-    internal void Log(string aMessage)
-    {
-      if (Options.LoggingEnabled) {
-        try {
-          File.AppendAllText(Options.LogFileName,
-              DateTime.Now + ": " + aMessage + "\r\n");
-        }
-        catch { }
       }
     }
 
@@ -1051,7 +986,7 @@ namespace KeeAgent
         try {
           var key = e.Context.Entry.TryGetSshPublicKey();
           lock (keyFileMap) {
-            path = keyFileMap[key.Sha256Fingerprint].Path;
+            path = keyFileMap[key.Sha256Fingerprint];
           }
         }
         catch (Exception ex) {
@@ -1142,7 +1077,7 @@ namespace KeeAgent
             // try to set unix file permissions required by OpenSSH ssh-agent
             Util.TryChmod(fileName, Convert.ToInt32("600", 8));
             lock (keyFileMap) {
-              keyFileMap[key.GetSha256Fingerprint()] = new KeyFileInfo(fileName, true);
+              keyFileMap[key.GetSha256Fingerprint()] = fileName;
             }
           }
           catch (Exception ex) {
@@ -1229,13 +1164,13 @@ namespace KeeAgent
 
     void DeleteTemporaryFile(string fingerprint)
     {
-      KeyFileInfo file;
+      string file;
       lock (keyFileMap) {
-        if (!keyFileMap.TryGetValue(fingerprint, out file) || !file.IsTemporary) {
+        if (!keyFileMap.TryGetValue(fingerprint, out file)) {
           return;
         }
         try {
-          File.Delete(file.Path);
+          File.Delete(file);
         }
         catch (Exception ex) {
           Debug.Fail(ex.Message, ex.StackTrace);
@@ -1323,17 +1258,9 @@ namespace KeeAgent
       }
 
       _uiThread.Invoke(() => {
-        var dialog = new KeyPicker(list);
-        dialog.Shown += (sender, e) => dialog.Activate();
-        dialog.StartPosition = FormStartPosition.CenterScreen;
-        dialog.TopMost = true;
-        dialog.ShowDialog();
-
-        if (dialog.DialogResult == DialogResult.OK) {
-          list = dialog.SelectedKeys.ToList();
-        }
-        else {
-          list = Enumerable.Empty<ISshKey>();
+        using (var dialog = new KeyPickerDialog(list)) {
+          list = dialog.ShowDialog() == DialogResult.OK
+            ? dialog.SelectedKeys.ToList() : Enumerable.Empty<ISshKey>();
         }
       });
 
@@ -1349,15 +1276,9 @@ namespace KeeAgent
 
       // TODO: Using the main thread here will cause a lockup with IOProtocolExt
       pluginHost.MainWindow.Invoke((MethodInvoker)delegate {
-        var dialog = new KeyPicker(list);
-        dialog.Shown += (sender, e) => dialog.Activate();
-        dialog.TopMost = true;
-        dialog.ShowDialog(pluginHost.MainWindow);
-        if (dialog.DialogResult == DialogResult.OK) {
-          list = dialog.SelectedKeys.ToList();
-        }
-        else {
-          list = Enumerable.Empty<ISshKey>();
+        using (var dialog = new KeyPickerDialog(list)) {
+          list = dialog.ShowDialog(pluginHost.MainWindow) == DialogResult.OK
+            ? dialog.SelectedKeys.ToList() : Enumerable.Empty<ISshKey>();
         }
 
         pluginHost.MainWindow.SetWindowPosBottom();

@@ -60,56 +60,11 @@ namespace KeeAgent {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lock.
-        /// </summary>
-        internal static string ButtonLock {
-            get {
-                return ResourceManager.GetString("ButtonLock", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unlock.
-        /// </summary>
-        internal static string ButtonUnlock {
-            get {
-                return ResourceManager.GetString("ButtonUnlock", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Pageant is already running. KeeAgent plugin will not be loaded..
         /// </summary>
         internal static string ErrPageantRunning {
             get {
                 return ResourceManager.GetString("ErrPageantRunning", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Error while loading key from entry &apos;{0}&apos; in group &apos;{1}&apos; in database &apos;{2}&apos;.
-        /// </summary>
-        internal static string ErrParsingKey {
-            get {
-                return ResourceManager.GetString("ErrParsingKey", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Error &apos;{0}&apos; occured while parsing file &apos;{1}&apos;.
-        /// </summary>
-        internal static string ErrPpkFileException {
-            get {
-                return ResourceManager.GetString("ErrPpkFileException", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unknown Error.
-        /// </summary>
-        internal static string ErrUnknown {
-            get {
-                return ResourceManager.GetString("ErrUnknown", resourceCulture);
             }
         }
         
@@ -258,29 +213,11 @@ namespace KeeAgent {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enable debug logging.
-        /// </summary>
-        internal static string OptionLoggingEnabled {
-            get {
-                return ResourceManager.GetString("OptionLoggingEnabled", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Show a notification whenever a key is used by a client program.
         /// </summary>
         internal static string OptionShowBalloon {
             get {
                 return ResourceManager.GetString("OptionShowBalloon", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Options....
-        /// </summary>
-        internal static string OptionsMenuItem {
-            get {
-                return ResourceManager.GetString("OptionsMenuItem", resourceCulture);
             }
         }
         
@@ -321,15 +258,6 @@ namespace KeeAgent {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to KeeAgent is Unlocked.
-        /// </summary>
-        internal static string StatusUnlocked {
-            get {
-                return ResourceManager.GetString("StatusUnlocked", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to  - Agent Mode.
         /// </summary>
         internal static string TitleSuffixAgentMode {
@@ -347,13 +275,5 @@ namespace KeeAgent {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Unknown Algorithm.
-        /// </summary>
-        internal static string UnknownAlgorithm {
-            get {
-                return ResourceManager.GetString("UnknownAlgorithm", resourceCulture);
-            }
-        }
     }
 }

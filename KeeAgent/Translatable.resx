@@ -120,25 +120,8 @@
   <data name="LoadKeyContextMenuItem" xml:space="preserve">
     <value>Load SS&amp;H Key</value>
   </data>
-  <data name="ButtonLock" xml:space="preserve">
-    <value>Lock</value>
-  </data>
-  <data name="ButtonUnlock" xml:space="preserve">
-    <value>Unlock</value>
-  </data>
   <data name="ErrPageantRunning" xml:space="preserve">
     <value>Pageant is already running. KeeAgent plugin will not be loaded.</value>
-  </data>
-  <data name="ErrParsingKey" xml:space="preserve">
-    <value>Error while loading key from entry '{0}' in group '{1}' in database '{2}'</value>
-    <comment>{0}=entry title, {1}=group path, {2}=database file path or url</comment>
-  </data>
-  <data name="ErrPpkFileException" xml:space="preserve">
-    <value>Error '{0}' occured while parsing file '{1}'</value>
-    <comment>{0}=error type, {1}=ppk file name</comment>
-  </data>
-  <data name="ErrUnknown" xml:space="preserve">
-    <value>Unknown Error</value>
   </data>
   <data name="KeeAgent" xml:space="preserve">
     <value>KeeAgent</value>
@@ -169,14 +152,8 @@
   <data name="OptionAlwaysConfirm" xml:space="preserve">
     <value>Always require user confirmation when a client program requests to use a key</value>
   </data>
-  <data name="OptionLoggingEnabled" xml:space="preserve">
-    <value>Enable debug logging</value>
-  </data>
   <data name="OptionShowBalloon" xml:space="preserve">
     <value>Show a notification whenever a key is used by a client program</value>
-  </data>
-  <data name="OptionsMenuItem" xml:space="preserve">
-    <value>Options...</value>
   </data>
   <data name="OptionUnlockOnActivity" xml:space="preserve">
     <value>Unlock all databases when a client sends a request</value>
@@ -184,17 +161,11 @@
   <data name="StatusLocked" xml:space="preserve">
     <value>KeeAgent is Locked</value>
   </data>
-  <data name="StatusUnlocked" xml:space="preserve">
-    <value>KeeAgent is Unlocked</value>
-  </data>
   <data name="TitleSuffixAgentMode" xml:space="preserve">
     <value> - Agent Mode</value>
   </data>
   <data name="TitleSuffixClientMode" xml:space="preserve">
     <value> - Client Mode</value>
-  </data>
-  <data name="UnknownAlgorithm" xml:space="preserve">
-    <value>Unknown Algorithm</value>
   </data>
   <data name="NotifyKeyFetchedUnknownApplication" xml:space="preserve">
     <value>another application</value>

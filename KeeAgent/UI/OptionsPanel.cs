@@ -76,8 +76,6 @@ namespace KeeAgent.UI
         Translatable.OptionAlwaysConfirm);
       optionsList.CreateItem(ext.Options, "ShowBalloon", agentModeOptionsGroup,
         Translatable.OptionShowBalloon);
-      //mOptionsList.CreateItem(aExt.Options, "LoggingEnabled", optionsGroup,
-      //  Translatable.optionLoggingEnabled);
       optionsList.CreateItem(ext.Options, "UnlockOnActivity", agentModeOptionsGroup,
        Translatable.OptionUnlockOnActivity);
       optionsList.CreateItem(ext.Options, "UserPicksKeyOnRequestIdentities",

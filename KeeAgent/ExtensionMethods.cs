@@ -445,15 +445,6 @@ namespace KeeAgent
       }
     }
 
-    public static IEnumerable<string> ReadAllLines(this Stream stream, Encoding encoding)
-    {
-      using (var reader = new StreamReader(stream, encoding)) {
-        while (!reader.EndOfStream) {
-          yield return reader.ReadLine();
-        }
-      }
-    }
-
     public static string GetFullPath(this PwEntry entry)
     {
       var builder = new StringBuilder(entry.Strings.Get(PwDefs.TitleField).ReadString());

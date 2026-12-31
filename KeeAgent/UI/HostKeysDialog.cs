@@ -2,7 +2,6 @@
 // Copyright (c) 2022 David Lechner <david@lechnology.com>
 
 using System;
-using System.Data;
 using System.Linq;
 using System.Windows.Forms;
 using KeePass.UI;

@@ -101,15 +101,6 @@ namespace KeeAgent.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to https://keeagent.readthedocs.io/en/v0.12.1/usage/keeagent-manager.html.
-        /// </summary>
-        internal static string WebHelpAddFromFile {
-            get {
-                return ResourceManager.GetString("WebHelpAddFromFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to https://keeagent.readthedocs.io/en/v0.12.1/usage/options.html.
         /// </summary>
         internal static string WebHelpDatabaseSettings {
@@ -142,15 +133,6 @@ namespace KeeAgent.Properties {
         internal static string WebHelpGlobalOptions {
             get {
                 return ResourceManager.GetString("WebHelpGlobalOptions", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to https://keeagent.readthedocs.io.
-        /// </summary>
-        internal static string WebHelpHome {
-            get {
-                return ResourceManager.GetString("WebHelpHome", resourceCulture);
             }
         }
         

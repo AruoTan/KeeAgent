@@ -26,22 +26,6 @@ namespace KeeAgent
     public bool AlwaysConfirm { get; set; }
 
     /// <summary>
-    /// Replaced by ShowBalloon and AlwaysConfirm
-    /// </summary>
-    [Obsolete()]
-    public NotificationOptions Notification { get; set; }
-
-    /// <summary>
-    /// Turns on debug logging - currently not working
-    /// </summary>
-    public bool LoggingEnabled { get; set; }
-
-    /// <summary>
-    /// The file name for the debug log file
-    /// </summary>
-    public string LogFileName { get; set; }
-
-    /// <summary>
     /// Specifies which mode to run the agent in.
     /// </summary>
     public AgentMode AgentMode { get; set; }

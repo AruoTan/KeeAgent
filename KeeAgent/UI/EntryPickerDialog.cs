@@ -29,24 +29,38 @@ namespace KeeAgent.UI
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
       GlobalWindowManager.RemoveWindow(this);
+      if (mExpiredFont != null) {
+        mExpiredFont.Dispose();
+        mExpiredFont = null;
+      }
+      if (mBoldFont != null) {
+        mBoldFont.Dispose();
+        mBoldFont = null;
+      }
       base.OnFormClosed(e);
+    }
+
+    private void mLifetimeCheckBox_CheckedChanged(object sender, EventArgs e)
+    {
+      mLifetimeNumericUpDown.Enabled = mLifetimeUnitsLabel.Enabled = mLifetimeCheckBox.Checked;
+      if (mLifetimeCheckBox.Checked) mLifetimeNumericUpDown.Focus();
     }
 
     public KeeAgentExt ext;
     public DateTime mCachedNow;
     public PwDatabase mActiveDb;
-    public Font mExpiredFont, mBoldFont, mItalicFont;
+    public Font mExpiredFont, mBoldFont;
 
     public PwEntry SelectedEntry { get; private set; }
 
     public ICollection<Agent.KeyConstraint> Constraints {
       get {
         var constraints = new List<Agent.KeyConstraint>();
-        if (mConfirmConstraintControl.Checked) {
+        if (mConfirmCheckBox.Checked) {
           constraints.AddConfirmConstraint();
         }
-        if (mLifetimeConstraintControl.Checked) {
-          constraints.AddLifetimeConstraint(mLifetimeConstraintControl.Lifetime);
+        if (mLifetimeCheckBox.Checked) {
+          constraints.AddLifetimeConstraint((uint)mLifetimeNumericUpDown.Value);
         }
         return constraints;
       }
@@ -71,7 +85,7 @@ namespace KeeAgent.UI
 
         mTableLayoutPanel.AutoSize = false;
         mTableLayoutPanel.Size = new Size(mCustomTreeViewEx.Width,
-                                          mLifetimeConstraintControl.Height);
+                                          mLifetimePanel.PreferredSize.Height);
 
         // on windows, help button is displayed in the title bar
         // on mono, we need to add one in the window
@@ -86,12 +100,15 @@ namespace KeeAgent.UI
       }
 
       if (ext.Options.AlwaysConfirm) {
-        mConfirmConstraintControl.ReplaceWithGlobalConfirmMessage();
+        mTableLayoutPanel.Controls.Remove(mConfirmCheckBox);
+        mTableLayoutPanel.Controls.Add(new Label {
+          Text = Translatable.GlobalConfirmEnabled, Enabled = false,
+          AutoSize = true, Anchor = AnchorStyles.Left
+        }, 0, 0);
       }
 
       mExpiredFont = FontUtil.CreateFont(mCustomTreeViewEx.Font, FontStyle.Strikeout);
       mBoldFont = FontUtil.CreateFont(mCustomTreeViewEx.Font, FontStyle.Bold);
-      mItalicFont = FontUtil.CreateFont(mCustomTreeViewEx.Font, FontStyle.Italic);
       InitalizeList(false);
     }
 
@@ -346,17 +363,17 @@ namespace KeeAgent.UI
       var settings = SelectedEntry.GetKeeAgentSettings();
 
       // Set constraint flag from selected item
-      mConfirmConstraintControl.Checked =
+      mConfirmCheckBox.Checked =
         settings.UseConfirmConstraintWhenAdding;
 
       // Set lifetime flag from selected item; also, if item does have a
       // lifetime, set the lifetime duration
-      mLifetimeConstraintControl.Checked =
+      mLifetimeCheckBox.Checked =
         settings.UseLifetimeConstraintWhenAdding;
 
-      if (mLifetimeConstraintControl.Checked) {
-        mLifetimeConstraintControl.Lifetime =
-          settings.LifetimeConstraintDuration;
+      if (settings.LifetimeConstraintDuration > 0) {
+        mLifetimeNumericUpDown.Value = Math.Max(mLifetimeNumericUpDown.Minimum,
+          Math.Min(mLifetimeNumericUpDown.Maximum, settings.LifetimeConstraintDuration));
       }
     }
 
@@ -366,12 +383,6 @@ namespace KeeAgent.UI
       if (DialogResult == DialogResult.OK) {
         if (SelectedEntry == null) {
           MessageBox.Show("Must select an entry", Util.AssemblyTitle,
-             MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-          e.Cancel = true;
-        }
-        if (mLifetimeConstraintControl.Checked &&
-          mLifetimeConstraintControl.Lifetime == 0) {
-          MessageBox.Show("Invalid lifetime", Util.AssemblyTitle,
              MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
           e.Cancel = true;
         }

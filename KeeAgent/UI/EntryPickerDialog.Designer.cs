@@ -30,9 +30,13 @@
       this.mCancelButton = new System.Windows.Forms.Button();
       this.mOkButton = new System.Windows.Forms.Button();
       this.mTableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
-      this.mConfirmConstraintControl = new dlech.SshAgentLib.WinForms.ConfirmConstraintControl();
-      this.mLifetimeConstraintControl = new dlech.SshAgentLib.WinForms.LifetimeConstraintControl();
+      this.mConfirmCheckBox = new System.Windows.Forms.CheckBox();
+      this.mLifetimePanel = new System.Windows.Forms.FlowLayoutPanel();
+      this.mLifetimeCheckBox = new System.Windows.Forms.CheckBox();
+      this.mLifetimeNumericUpDown = new System.Windows.Forms.NumericUpDown();
+      this.mLifetimeUnitsLabel = new System.Windows.Forms.Label();
       this.mCustomTreeViewEx = new KeeAgent.UI.TreeViewEx();
+      ((System.ComponentModel.ISupportInitialize)(this.mLifetimeNumericUpDown)).BeginInit();
       this.mTableLayoutPanel.SuspendLayout();
       this.SuspendLayout();
       // 
@@ -65,10 +69,10 @@
       this.mTableLayoutPanel.AutoSize = true;
       this.mTableLayoutPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
       this.mTableLayoutPanel.ColumnCount = 2;
-      this.mTableLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-      this.mTableLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-      this.mTableLayoutPanel.Controls.Add(this.mConfirmConstraintControl, 0, 0);
-      this.mTableLayoutPanel.Controls.Add(this.mLifetimeConstraintControl, 1, 0);
+      this.mTableLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+      this.mTableLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
+      this.mTableLayoutPanel.Controls.Add(this.mConfirmCheckBox, 0, 0);
+      this.mTableLayoutPanel.Controls.Add(this.mLifetimePanel, 1, 0);
       this.mTableLayoutPanel.Location = new System.Drawing.Point(12, 356);
       this.mTableLayoutPanel.Margin = new System.Windows.Forms.Padding(0);
       this.mTableLayoutPanel.Name = "mTableLayoutPanel";
@@ -77,31 +81,37 @@
       this.mTableLayoutPanel.Size = new System.Drawing.Size(354, 20);
       this.mTableLayoutPanel.TabIndex = 3;
       // 
-      // mConfirmConstraintControl
-      // 
-      this.mConfirmConstraintControl.AutoSize = true;
-      this.mConfirmConstraintControl.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-      this.mConfirmConstraintControl.BackColor = System.Drawing.Color.Transparent;
-      this.mConfirmConstraintControl.Checked = false;
-      this.mConfirmConstraintControl.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.mConfirmConstraintControl.Location = new System.Drawing.Point(10, 0);
-      this.mConfirmConstraintControl.Margin = new System.Windows.Forms.Padding(10, 0, 0, 0);
-      this.mConfirmConstraintControl.Name = "mConfirmConstraintControl";
-      this.mConfirmConstraintControl.Size = new System.Drawing.Size(167, 20);
-      this.mConfirmConstraintControl.TabIndex = 0;
-      // 
-      // mLifetimeConstraintControl
-      // 
-      this.mLifetimeConstraintControl.AutoSize = true;
-      this.mLifetimeConstraintControl.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-      this.mLifetimeConstraintControl.Checked = false;
-      this.mLifetimeConstraintControl.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.mLifetimeConstraintControl.Lifetime = ((uint)(600u));
-      this.mLifetimeConstraintControl.Location = new System.Drawing.Point(177, 0);
-      this.mLifetimeConstraintControl.Margin = new System.Windows.Forms.Padding(0);
-      this.mLifetimeConstraintControl.Name = "mLifetimeConstraintControl";
-      this.mLifetimeConstraintControl.Size = new System.Drawing.Size(177, 20);
-      this.mLifetimeConstraintControl.TabIndex = 1;
+      // Confirmation and lifetime constraints
+      mConfirmCheckBox.Text = "Require Confirmation";
+      mConfirmCheckBox.AutoSize = true;
+      mConfirmCheckBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+      mConfirmCheckBox.UseVisualStyleBackColor = true;
+      mLifetimePanel.AutoSize = true;
+      mLifetimePanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+      mLifetimePanel.WrapContents = false;
+      mLifetimePanel.Margin = System.Windows.Forms.Padding.Empty;
+      mLifetimePanel.Anchor = System.Windows.Forms.AnchorStyles.Left;
+      mLifetimeCheckBox.Text = "Lifetime";
+      mLifetimeCheckBox.AutoSize = true;
+      mLifetimeCheckBox.Margin = System.Windows.Forms.Padding.Empty;
+      mLifetimeCheckBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+      mLifetimeCheckBox.UseVisualStyleBackColor = true;
+      mLifetimeCheckBox.CheckedChanged += mLifetimeCheckBox_CheckedChanged;
+      mLifetimeNumericUpDown.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+      mLifetimeNumericUpDown.Anchor = System.Windows.Forms.AnchorStyles.Left;
+      mLifetimeNumericUpDown.Minimum = 1M;
+      mLifetimeNumericUpDown.Maximum = 4294967295M;
+      mLifetimeNumericUpDown.Value = 600M;
+      mLifetimeNumericUpDown.Width = 68;
+      mLifetimeNumericUpDown.Enabled = false;
+      mLifetimeUnitsLabel.Text = "seconds";
+      mLifetimeUnitsLabel.AutoSize = true;
+      mLifetimeUnitsLabel.Enabled = false;
+      mLifetimeUnitsLabel.Margin = System.Windows.Forms.Padding.Empty;
+      mLifetimeUnitsLabel.Anchor = System.Windows.Forms.AnchorStyles.Left;
+      mLifetimePanel.Controls.Add(mLifetimeCheckBox);
+      mLifetimePanel.Controls.Add(mLifetimeNumericUpDown);
+      mLifetimePanel.Controls.Add(mLifetimeUnitsLabel);
       // 
       // mCustomTreeViewEx
       // 
@@ -138,6 +148,7 @@
       this.HelpButtonClicked += new System.ComponentModel.CancelEventHandler(this.EntryPickerDialog_HelpButtonClicked);
       this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.EntryPickerDialog_FormClosing);
       this.HelpRequested += new System.Windows.Forms.HelpEventHandler(this.EntryPickerDialog_HelpRequested);
+      ((System.ComponentModel.ISupportInitialize)(this.mLifetimeNumericUpDown)).EndInit();
       this.mTableLayoutPanel.ResumeLayout(false);
       this.mTableLayoutPanel.PerformLayout();
       this.ResumeLayout(false);
@@ -151,7 +162,10 @@
     private System.Windows.Forms.Button mOkButton;
     private KeeAgent.UI.TreeViewEx mCustomTreeViewEx;
     private System.Windows.Forms.TableLayoutPanel mTableLayoutPanel;
-    private dlech.SshAgentLib.WinForms.ConfirmConstraintControl mConfirmConstraintControl;
-    private dlech.SshAgentLib.WinForms.LifetimeConstraintControl mLifetimeConstraintControl;
+    private System.Windows.Forms.CheckBox mConfirmCheckBox;
+    private System.Windows.Forms.FlowLayoutPanel mLifetimePanel;
+    private System.Windows.Forms.CheckBox mLifetimeCheckBox;
+    private System.Windows.Forms.NumericUpDown mLifetimeNumericUpDown;
+    private System.Windows.Forms.Label mLifetimeUnitsLabel;
   }
 }
