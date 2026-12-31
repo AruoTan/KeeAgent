@@ -180,9 +180,6 @@
   <data name="OptionDisableKeyDecryptionProgressBar" xml:space="preserve">
     <value>Disable SSH key decryption progress bar</value>
   </data>
-  <data name="LoadKeyOpenUrlContextMenuItem" xml:space="preserve">
-    <value>Load SS&amp;H Key and Open URL</value>
-  </data>
   <data name="LoadKeysContextMenuItem" xml:space="preserve">
     <value>Load SS&amp;H Keys</value>
   </data>

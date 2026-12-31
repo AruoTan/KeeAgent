@@ -8,7 +8,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Net.Sockets;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -64,8 +63,6 @@ namespace KeeAgent
     const string identFileOptSprPlaceholder = @"{KEEAGENT:IDENTFILEOPT}";
     const string groupMenuItemName = "KeeAgentGroupMenuItem";
     const string entryMenuItemName = "KeeAgentEntryMenuItem";
-    const string entryMenuLoadSubmenuItemName = "KeeAgentEntryMenuLoadSubmenuItem";
-    const string entryMenuUrlSubmenuItemName = "KeeAgentEntryMenuUrlSubmenuItem";
 
     public Options Options { get; private set; }
 
@@ -213,6 +210,26 @@ namespace KeeAgent
 
     public override void Terminate()
     {
+      var mainWindow = pluginHost == null ? null : pluginHost.MainWindow;
+      if (mainWindow != null) {
+        if (mainWindow.MainMenu != null) {
+          var entryMenu = mainWindow.MainMenu.Items.Find("m_menuEntry", false).SingleOrDefault() as ToolStripMenuItem;
+          if (entryMenu != null) {
+            entryMenu.DropDownOpening -= EntryMenu_DropDownOpening;
+          }
+          var groupMenu = mainWindow.MainMenu.Items.Find("m_menuGroup", false).SingleOrDefault() as ToolStripMenuItem;
+          if (groupMenu != null) {
+            groupMenu.DropDownOpening -= GroupMenu_DropDownOpening;
+          }
+        }
+        if (mainWindow.EntryContextMenu != null) {
+          mainWindow.EntryContextMenu.Opening -= EntryContextMenu_Opening;
+        }
+        if (mainWindow.GroupContextMenu != null) {
+          mainWindow.GroupContextMenu.Opening -= GroupContextMenu_Opening;
+        }
+      }
+
       GlobalWindowManager.WindowAdded -= WindowAddedHandler;
       MessageService.MessageShowing -= MessageService_MessageShowing;
       SprEngine.FilterCompile -= SprEngine_FilterCompile;
@@ -256,32 +273,21 @@ namespace KeeAgent
     {
       switch (t) {
         case PluginMenuType.Entry:
-          var keeagentMenu = new ToolStripMenuItem() {
-            Name = entryMenuItemName,
-            Text = Translatable.KeeAgent,
-            Image = Resources.KeeAgentIcon_png,
-          };
-
           var loadKeyMenuItem = new ToolStripMenuItem() {
-            Name = entryMenuLoadSubmenuItemName,
+            Name = entryMenuItemName,
             Text = Translatable.LoadKeyContextMenuItem,
+            Image = Resources.KeeAgentIcon_png,
             ShortcutKeys = Keys.Control | Keys.M,
           };
           loadKeyMenuItem.Click += PwEntryMenuLoadKeyItem_Clicked;
-          keeagentMenu.DropDownItems.Add(loadKeyMenuItem);
-
-          var loadKeyOpenUrlMenuItem = new ToolStripMenuItem() {
-            Name = entryMenuUrlSubmenuItemName,
-            Text = Translatable.LoadKeyOpenUrlContextMenuItem,
-            ShortcutKeys = Keys.Control | Keys.Shift | Keys.M,
-            Enabled = false,
-          };
-          loadKeyOpenUrlMenuItem.Click += PwEntryMenuLoadKeyItem_Clicked;
-          keeagentMenu.DropDownItems.Add(loadKeyOpenUrlMenuItem);
-
-          keeagentMenu.DropDownOpening += (s, e) => UpdateEntryMenuItems(loadKeyMenuItem, loadKeyOpenUrlMenuItem);
-
-          return keeagentMenu;
+          var entryMenu = pluginHost.MainWindow.MainMenu.Items.Find("m_menuEntry", false).SingleOrDefault() as ToolStripMenuItem;
+          if (entryMenu != null) {
+            entryMenu.DropDownOpening -= EntryMenu_DropDownOpening;
+            entryMenu.DropDownOpening += EntryMenu_DropDownOpening;
+          }
+          pluginHost.MainWindow.EntryContextMenu.Opening -= EntryContextMenu_Opening;
+          pluginHost.MainWindow.EntryContextMenu.Opening += EntryContextMenu_Opening;
+          return loadKeyMenuItem;
         case PluginMenuType.Group:
           var groupContextMenuLoadKeysMenuItem = new ToolStripMenuItem() {
             Name = groupMenuItemName,
@@ -292,8 +298,10 @@ namespace KeeAgent
           groupContextMenuLoadKeysMenuItem.Click += GroupContextMenuLoadKeysMenuItem_Click;
           var groupMenu = pluginHost.MainWindow.MainMenu.Items.Find("m_menuGroup", false).SingleOrDefault() as ToolStripMenuItem;
           if (groupMenu != null) {
+            groupMenu.DropDownOpening -= GroupMenu_DropDownOpening;
             groupMenu.DropDownOpening += GroupMenu_DropDownOpening;
           }
+          pluginHost.MainWindow.GroupContextMenu.Opening -= GroupContextMenu_Opening;
           pluginHost.MainWindow.GroupContextMenu.Opening += GroupContextMenu_Opening;
           return groupContextMenuLoadKeysMenuItem;
         case PluginMenuType.Main:
@@ -313,6 +321,22 @@ namespace KeeAgent
       }
 
       return null;
+    }
+
+    private void EntryMenu_DropDownOpening(object sender, EventArgs e)
+    {
+      var menu = sender as ToolStripMenuItem;
+      if (menu == null) {
+        Debug.Fail("Entry menu is null");
+        return;
+      }
+      var menuItem = menu.DropDownItems.Find(entryMenuItemName, false).SingleOrDefault() as ToolStripMenuItem;
+      if (menuItem == null) {
+        Debug.Fail("entryMenuItemName not found");
+        return;
+      }
+
+      UpdateEntryMenuItem(menuItem);
     }
 
     private void GroupMenu_DropDownOpening(object sender, EventArgs e)
@@ -485,6 +509,21 @@ namespace KeeAgent
       }
     }
 
+    private void EntryContextMenu_Opening(object sender, CancelEventArgs e)
+    {
+      var menu = sender as ContextMenuStrip;
+      if (menu == null) {
+        Debug.Fail("failed to get entry context menu");
+        return;
+      }
+      var menuItem = menu.Items.Find(entryMenuItemName, false).SingleOrDefault() as ToolStripMenuItem;
+      if (menuItem == null) {
+        Debug.Fail("could not find entry menu item");
+        return;
+      }
+      UpdateEntryMenuItem(menuItem);
+    }
+
     private void GroupContextMenu_Opening(object sender, CancelEventArgs e)
     {
       var menu = sender as ContextMenuStrip;
@@ -548,25 +587,20 @@ namespace KeeAgent
       }
     }
 
-    private void UpdateEntryMenuItems(ToolStripMenuItem entryMenuItem, ToolStripMenuItem urlMenuItem)
+    private void UpdateEntryMenuItem(ToolStripMenuItem entryMenuItem)
     {
       entryMenuItem.Enabled = false;
-      urlMenuItem.Enabled = false;
+      entryMenuItem.Text = Translatable.LoadKeyContextMenuItem;
       var selectedEntries = pluginHost.MainWindow.GetSelectedEntries();
       if (selectedEntries != null) {
         foreach (var entry in selectedEntries) {
-          // if any selected entry contains an SSH key then we show the KeeAgent menu item
           if (entry.GetKeeAgentSettings().AllowUseOfSshKey) {
             var agentModeAgent = agent as Agent;
             if (agentModeAgent != null && agentModeAgent.IsLocked) {
               entryMenuItem.Text = Translatable.StatusLocked;
-              urlMenuItem.Text = Translatable.StatusLocked;
             }
             else {
-              entryMenuItem.Enabled |= true;
-              entryMenuItem.Text = Translatable.LoadKeyContextMenuItem;
-              urlMenuItem.Enabled |= !entry.Strings.GetSafe(PwDefs.UrlField).IsEmpty;
-              urlMenuItem.Text = Translatable.LoadKeyOpenUrlContextMenuItem;
+              entryMenuItem.Enabled = true;
             }
             return;
           }
@@ -576,8 +610,11 @@ namespace KeeAgent
 
     private void PwEntryMenuLoadKeyItem_Clicked(object sender, EventArgs e)
     {
-      foreach (var entry in pluginHost.MainWindow.GetSelectedEntries()) {
-        // if any selected entry contains an SSH key then we show the KeeAgent menu item
+      var selectedEntries = pluginHost.MainWindow.GetSelectedEntries();
+      if (selectedEntries == null) {
+        return;
+      }
+      foreach (var entry in selectedEntries) {
         var settings = entry.GetKeeAgentSettings();
         if (settings.AllowUseOfSshKey) {
           try {
@@ -587,11 +624,6 @@ namespace KeeAgent
             // AddEntry should have already shown error message
           }
         }
-      }
-      var menuItem = sender as ToolStripMenuItem;
-      if (menuItem != null && menuItem.Name == entryMenuUrlSubmenuItemName) {
-        var performDefaultUrlAction = typeof(MainForm).GetMethod("PerformDefaultUrlAction", BindingFlags.NonPublic | BindingFlags.Instance);
-        performDefaultUrlAction.Invoke(pluginHost.MainWindow, new object[] { null, true });
       }
     }
 

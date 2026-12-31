@@ -105,15 +105,6 @@ namespace KeeAgent {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Load SS&amp;H Key and Open URL.
-        /// </summary>
-        internal static string LoadKeyOpenUrlContextMenuItem {
-            get {
-                return ResourceManager.GetString("LoadKeyOpenUrlContextMenuItem", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Load SS&amp;H Keys.
         /// </summary>
         internal static string LoadKeysContextMenuItem {
