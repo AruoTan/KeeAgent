@@ -240,6 +240,15 @@ namespace KeeAgent {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Prefer 'SSHPassphrase' custom field for SSH key passphrase (fallback to Password).
+        /// </summary>
+        internal static string OptionPreferSshPassphraseField {
+            get {
+                return ResourceManager.GetString("OptionPreferSshPassphraseField", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Disable SSH key decryption progress bar.
         /// </summary>
         internal static string OptionDisableKeyDecryptionProgressBar {

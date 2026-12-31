@@ -218,4 +218,7 @@
   <data name="OptionUseWindowsOpenSshPipe" xml:space="preserve">
     <value>Enable agent for Windows OpenSSH</value>
   </data>
+  <data name="OptionPreferSshPassphraseField" xml:space="preserve">
+    <value>Prefer 'SSHPassphrase' custom field for SSH key passphrase (fallback to Password)</value>
+  </data>
 </root>

@@ -38,6 +38,8 @@ namespace KeeAgent
     /// </summary>
     const string settingsBinaryId = "KeeAgent.settings";
 
+    const string sshPassphraseFieldName = "SSHPassphrase";
+
     private static XmlSerializer entrySettingsSerializer;
     private static XmlSerializer databaseSettingsSerializer;
 
@@ -275,6 +277,11 @@ namespace KeeAgent
 
     public static void TryAddPubFileForLegacyFileFormat(this PwEntry entry)
     {
+      entry.TryAddPubFileForLegacyFileFormat(false);
+    }
+
+    public static void TryAddPubFileForLegacyFileFormat(this PwEntry entry, bool preferSshPassphraseField)
+    {
       if (entry == null) {
         throw new ArgumentNullException("entry");
       }
@@ -287,15 +294,19 @@ namespace KeeAgent
 
         if (settings.TryGetSshPublicKey(entry.Binaries) == null) {
           try {
-            var privateKey = new MemoryStream(
-              entry.Binaries.Get(settings.Location.AttachmentName).ReadData());
-            var publicKey = new MemoryStream();
-
-            SshPrivateKey.CreatePublicKeyFromPrivateKey(
-              privateKey, publicKey, () => entry.GetPassphrase(), settings.Location.AttachmentName);
+            var privateKeyData = entry.Binaries.Get(settings.Location.AttachmentName).ReadData();
+            var createPublicKey = entry.WithPassphrase(preferSshPassphraseField,
+              (passphrase, progress) => {
+                using (var privateKey = new MemoryStream(privateKeyData))
+                using (var publicKey = new MemoryStream()) {
+                  SshPrivateKey.CreatePublicKeyFromPrivateKey(
+                    privateKey, publicKey, () => passphrase, settings.Location.AttachmentName);
+                  return publicKey.ToArray();
+                }
+              });
 
             var name = settings.Location.AttachmentName + ".pub";
-            entry.Binaries.Set(name, new ProtectedBinary(false, publicKey.ToArray()));
+            entry.Binaries.Set(name, new ProtectedBinary(false, createPublicKey(null)));
           }
           catch (Exception ex) {
             Debug.Fail(ex.ToString());
@@ -310,14 +321,45 @@ namespace KeeAgent
       }
     }
 
-    static byte[] GetPassphrase(this PwEntry entry)
+    static byte[] GetPassphrase(this PwEntry entry, string fieldName)
     {
       var context = new SprContext(entry, entry.GetDatabase(), SprCompileFlags.Deref);
-      var passphrase = SprEngine.Compile(entry.Strings.ReadSafe(PwDefs.PasswordField), context);
+      var passphrase = SprEngine.Compile(entry.Strings.ReadSafe(fieldName), context);
       return Encoding.UTF8.GetBytes(passphrase);
     }
 
+    // Resolve field references before the operation can run on a worker thread.
+    static Func<IProgress<double>, T> WithPassphrase<T>(this PwEntry entry, bool preferSshPassphraseField,
+      Func<byte[], IProgress<double>, T> operation)
+    {
+      var customPassphrase = preferSshPassphraseField && entry.Strings.Get(sshPassphraseFieldName) != null
+        ? entry.GetPassphrase(sshPassphraseFieldName) : null;
+      var passwordPassphrase = entry.GetPassphrase(PwDefs.PasswordField);
+
+      if (customPassphrase == null || customPassphrase.SequenceEqual(passwordPassphrase)) {
+        return progress => operation(passwordPassphrase, progress);
+      }
+
+      return progress => {
+        try {
+          return operation(customPassphrase, progress);
+        }
+        catch (Exception) {
+          if (progress != null) {
+            progress.Report(0);
+          }
+          return operation(passwordPassphrase, progress);
+        }
+      };
+    }
+
     public static ISshKey GetSshKey(this PwEntry entry, bool disableKeyDecryptionProgressBar)
+    {
+      return entry.GetSshKey(disableKeyDecryptionProgressBar, false);
+    }
+
+    public static ISshKey GetSshKey(this PwEntry entry, bool disableKeyDecryptionProgressBar,
+      bool preferSshPassphraseField)
     {
       var settings = entry.GetKeeAgentSettings();
 
@@ -336,11 +378,14 @@ namespace KeeAgent
       AsymmetricKeyParameter parameter;
       var comment = string.Empty;
 
+      var decrypt = entry.WithPassphrase(privateKey.IsEncrypted && preferSshPassphraseField,
+        (passphrase, progress) => privateKey.Decrypt(() => passphrase, progress, out comment));
+
       if (privateKey.HasKdf && !disableKeyDecryptionProgressBar) {
         // if there is a key derivation function, decrypting could be slow,
         // so show a progress dialog
         var dialog = new DecryptProgressDialog();
-        dialog.Start((p) => privateKey.Decrypt(() => entry.GetPassphrase(), p, out comment));
+        dialog.Start(progress => decrypt(progress));
         dialog.ShowDialog();
 
         if (dialog.DialogResult == DialogResult.Abort) {
@@ -350,7 +395,7 @@ namespace KeeAgent
         parameter = (AsymmetricKeyParameter)dialog.Result;
       }
       else {
-        parameter = privateKey.Decrypt(() => entry.GetPassphrase(), null, out comment);
+        parameter = decrypt(null);
       }
 
       // prefer public key comment if there is one, otherwise fall back to

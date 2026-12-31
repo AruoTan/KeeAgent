@@ -63,6 +63,7 @@ namespace KeeAgent
     const string userPicksKeyOnRequestIdentitiesOptionName =
       pluginNamespace + ".UserPicksKeyOnRequestIdentities";
     const string disableKeyDecryptionProgressBarName = pluginNamespace + ".DisableKeyDecryptionProgressBar";
+    const string preferSshPassphraseFieldOptionName = pluginNamespace + ".PreferSshPassphraseField";
     const string keyFilePathSprPlaceholder = @"{KEEAGENT:KEYFILEPATH}";
     const string identFileOptSprPlaceholder = @"{KEEAGENT:IDENTFILEOPT}";
     const string groupMenuItemName = "KeeAgentGroupMenuItem";
@@ -647,6 +648,7 @@ namespace KeeAgent
       config.SetBool(userPicksKeyOnRequestIdentitiesOptionName,
         Options.UserPicksKeyOnRequestIdentities);
       config.SetBool(disableKeyDecryptionProgressBarName, Options.DisableKeyDecryptionProgressBar);
+      config.SetBool(preferSshPassphraseFieldOptionName, Options.PreferSshPassphraseField);
     }
 
     private void LoadOptions()
@@ -669,6 +671,7 @@ namespace KeeAgent
       Options.UserPicksKeyOnRequestIdentities =
         config.GetBool(userPicksKeyOnRequestIdentitiesOptionName, false);
       Options.DisableKeyDecryptionProgressBar = config.GetBool(disableKeyDecryptionProgressBarName, false);
+      Options.PreferSshPassphraseField = config.GetBool(preferSshPassphraseFieldOptionName, true);
 
       string defaultLogFileNameValue = Path.Combine(
           Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
@@ -948,7 +951,7 @@ namespace KeeAgent
 
           if (settings.AllowUseOfSshKey) {
             // automatically create a .pub file for legacy keys to avoid errors later
-            entry.TryAddPubFileForLegacyFileFormat();
+            entry.TryAddPubFileForLegacyFileFormat(this.Options.PreferSshPassphraseField);
 
             if (settings.AddAtDatabaseOpen) {
               try {
@@ -1065,7 +1068,8 @@ namespace KeeAgent
       var settings = entry.GetKeeAgentSettings();
 
       try {
-        var key = entry.GetSshKey(this.Options.DisableKeyDecryptionProgressBar);
+        var key = entry.GetSshKey(this.Options.DisableKeyDecryptionProgressBar,
+          this.Options.PreferSshPassphraseField);
         string db_name = "<Unknown database>";
 
         try {
