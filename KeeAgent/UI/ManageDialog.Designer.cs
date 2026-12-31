@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using KeePass.UI;
 
@@ -14,8 +15,8 @@ namespace KeeAgent.UI
     readonly ContextMenuStrip keyMenu = new ContextMenuStrip();
     readonly TextBox[] detailFields = new TextBox[3];
     readonly Button[] detailButtons = new Button[3];
-    Button addKeyButton, locateButton, removeKeyButton,
-      removeAllButton, refreshButton, lockToggleButton, unlockButton, clearFilterButton;
+    Button addKeyButton, locateButton, enableKeyButton, disableKeyButton,
+      disableAllButton, refreshButton, lockToggleButton, unlockButton, clearFilterButton;
 
     protected override void Dispose(bool disposing)
     {
@@ -83,8 +84,9 @@ namespace KeeAgent.UI
       };
       addKeyButton = AddButton(actions, "Add Key...", AddKey);
       locateButton = AddButton(actions, "Locate Entry", LocateSelectedEntry);
-      removeKeyButton = AddButton(actions, "Remove", RemoveSelected);
-      removeAllButton = AddButton(actions, "Remove All", RemoveAll);
+      enableKeyButton = AddButton(actions, "Enable", EnableSelected);
+      disableKeyButton = AddButton(actions, "Disable", DisableSelected);
+      disableAllButton = AddButton(actions, "Disable All", DisableAll);
       refreshButton = AddButton(actions, "Refresh", Reload);
       lockToggleButton = AddButton(actions, "Lock Agent", delegate { ChangeLock(!IsLocked); });
       unlockButton = AddButton(actions, "Unlock Agent", delegate { ChangeLock(false); });
@@ -112,16 +114,21 @@ namespace KeeAgent.UI
       keyListView.ColumnClick += SortKeys;
       keyListView.ItemActivate += delegate { LocateSelectedEntry(); };
       keyListView.SelectedIndexChanged += delegate { if (!updating) UpdateSelection(); };
-      keyMenu.Items.Add("Copy Public Key (authorized_keys)", null, delegate { CopySelected(2); });
-      keyMenu.Items.Add("Copy MD5 Fingerprint", null, delegate { CopySelected(0); });
-      keyMenu.Items.Add("Copy SHA256 Fingerprint", null, delegate { CopySelected(1); });
+      var enable = keyMenu.Items.Add("Enable Key", null, delegate { EnableSelected(); });
+      var disable = keyMenu.Items.Add("Disable Key", null, delegate { DisableSelected(); });
+      keyMenu.Items.Add(new ToolStripSeparator());
+      var copyPublic = keyMenu.Items.Add("Copy Public Key (authorized_keys)", null, delegate { CopySelected(2); });
+      var copyMd5 = keyMenu.Items.Add("Copy MD5 Fingerprint", null, delegate { CopySelected(0); });
+      var copySha = keyMenu.Items.Add("Copy SHA256 Fingerprint", null, delegate { CopySelected(1); });
       keyMenu.Items.Add(new ToolStripSeparator());
       var locate = keyMenu.Items.Add("Locate Entry in KeePass", null, delegate { LocateSelectedEntry(); });
-      keyMenu.Items.Add(new ToolStripSeparator());
-      keyMenu.Items.Add("Remove Key", null, delegate { RemoveSelected(); });
       keyMenu.Opening += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
         e.Cancel = IsLocked || keyListView.SelectedItems.Count == 0;
-        locate.Enabled = keyListView.SelectedItems.Count == 1;
+        enable.Enabled = enableKeyButton.Enabled;
+        disable.Enabled = disableKeyButton.Enabled;
+        locate.Enabled = locateButton.Enabled;
+        copyPublic.Enabled = copyMd5.Enabled = copySha.Enabled =
+          !e.Cancel && SelectedRows().Any(row => row.HasPublicKeyDetails);
       };
       keyListView.ContextMenuStrip = keyMenu;
       emptyStateLabel.Dock = DockStyle.Fill;

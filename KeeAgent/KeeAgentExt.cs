@@ -1192,6 +1192,15 @@ namespace KeeAgent
       }
     }
 
+    internal PwUuid TryGetRecordedEntryUuid(string sha256Fingerprint)
+    {
+      PwUuid uuid;
+      lock (keyEntryUuidMap) {
+        keyEntryUuidMap.TryGetValue(sha256Fingerprint, out uuid);
+      }
+      return uuid;
+    }
+
     internal bool TryFindEntryForKey(ISshKey key, out PwDatabase foundDatabase, out PwEntry foundEntry)
     {
       foundDatabase = null;
@@ -1199,10 +1208,7 @@ namespace KeeAgent
       if (key == null) return false;
 
       var databases = pluginHost.MainWindow.DocumentManager.GetOpenDatabases();
-      PwUuid uuid;
-      lock (keyEntryUuidMap) {
-        keyEntryUuidMap.TryGetValue(key.GetSha256Fingerprint(), out uuid);
-      }
+      var uuid = TryGetRecordedEntryUuid(key.GetSha256Fingerprint());
       if (uuid != null) {
         foreach (var db in databases) {
           var entry = db.RootGroup.FindEntry(uuid, true);
@@ -1237,7 +1243,13 @@ namespace KeeAgent
     {
       PwDatabase db;
       PwEntry entry;
-      if (!TryFindEntryForKey(key, out db, out entry)) return false;
+      return TryFindEntryForKey(key, out db, out entry) && TryLocateEntry(db, entry);
+    }
+
+    internal bool TryLocateEntry(PwDatabase db, PwEntry entry)
+    {
+      if (db == null || entry == null || db.RootGroup == null || entry.ParentGroup == null ||
+          db.RootGroup.FindEntry(entry.Uuid, true) == null) return false;
       var mainWindow = pluginHost.MainWindow;
       var doc = mainWindow.DocumentManager.FindDocument(db);
       if (doc == null) return false;
