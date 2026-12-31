@@ -1,3 +1,12 @@
+v0.13.9
+-------
+* Support SSH keys only as attachments. Remove external key file support while preserving deserialization of existing .kdbx metadata.
+* Add an option to prefer the SSHPassphrase custom field when unlocking SSH key attachments, with fallback to Password.
+* Improve high-DPI scaling and compatibility with third-party themes, including light and dark Fluent themes, by registering dialogs with KeePass GlobalWindowManager and removing hardcoded system colors.
+* Update the Manage KeeAgent dialog with native controls, live search, column sorting, compact key details with one-click copy, and entry lookup.
+* Remove the SshAgentLib.WinForms UI dependency, obsolete code, and unused references.
+* Publish KeeAgent.dll and KeeAgent.plgx to GitHub Releases via GitHub Actions when a tag matching v* is pushed.
+
 v0.13.8 (2024-05-26)
 --------------------
 * Fix plugin breaks dialogs in KeePass when running on Mono.
